@@ -1,10 +1,10 @@
 # Data preparation for the Mesoudi, Whiten & Dunbar (2006)
-# Experiment 2 replication. The report runs this code live, piece by piece,
+# Experiment 2 replication. The report runs this code each time it renders, piece by piece,
 # using the "## ---- label ----" markers, so paths are relative to writeup/.
 # Chunk options (when a piece runs, figure captions) stay in the report.
 
 ## ---- import-data ----
-# The raw data live in the whispers PocketBase on sciminds.cloud (lab
+# The raw data are in the whispers PocketBase on sciminds.cloud (lab
 # login needed). new_code/analysis/make_anon_data.R writes the anonymized
 # copies in data/ that everything below reads. here() builds each path
 # from the repo's top folder, so it works wherever the code is run from
@@ -37,7 +37,7 @@ has_scores <- has_data && file.exists(scores_path)
 
 ## ---- exclusion-rules ----
 # The preregistered exclusion rules, written out as code. The app applied
-# the same rules live (src/lib/server/gate.js in whispers), so this also
+# the same rules as participants went (src/lib/server/gate.js in whispers), so this also
 # checks every decision it made
 canary_word <- "erstwhile"  # the word the hidden note asks an AI to use
 min_typed_share <- 0.5      # at least half as many keystrokes as characters
@@ -96,12 +96,14 @@ if (nrow(caught) > 0) {
 # recall (near_empty, off_topic, instructed_response) excluded after
 # reading it
 responses |>
+  # someone who arrived with no open slot never saw the task, so they aren't
+  # counted as a participant
+  filter(status != "no_slot") |>
   mutate(outcome = case_when(
     status == "excluded" ~ paste("excluded:", exclude_reason),
     status == "passed" & !is.na(flags) ~
       paste("passed after review:", str_replace_all(flags, ";", ", ")),
     status == "abandoned" ~ "left or timed out",
-    status == "no_slot" ~ "arrived with no open slot",
     .default = status
   )) |>
   count(outcome, name = "recalls") |>

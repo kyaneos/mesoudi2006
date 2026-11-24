@@ -1,12 +1,12 @@
 # The planned test (H1): each chain's social minus non-social difference,
 # with a sign-flip test, for both scorers, and the figure that shows the
-# difference by generation. The report runs this code live using the
+# difference by generation. The report runs this code each time it renders using the
 # "## ---- label ----" markers, after load_scores.R.
 
 ## ---- social-vs-nonsocial-test ----
 set.seed(2006) # the same flips on every render
 
-imap(scorers, \(differences, scorer) tibble(
+imap(differences_by_model, \(differences, scorer) tibble(
   Scorer = scorer,
   Chains = nrow(differences),
   `Mean difference` = mean(differences$difference),
@@ -25,7 +25,7 @@ imap(scorers, \(differences, scorer) tibble(
 # lines is what the planned test measures
 social_vs_nonsocial <- bind_rows(
   mutate(mesoudi, study = "Original (10 chains)"),
-  mutate(scorer_scores$Claude, study = "Replication (20 chains)")) |>
+  mutate(scores_by_model$Claude, study = "Replication (20 chains)")) |>
   mutate(kind = if_else(material %in% c("gossip", "social"), "Social", "Non-social"),
          kind = factor(kind, levels = c("Social", "Non-social"))) |>
   # each chain's mean per kind at each generation, then the mean across chains

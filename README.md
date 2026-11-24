@@ -40,7 +40,7 @@ mesoudi2006/
 └── renv/, .Rprofile              renv's setup, which loads the project's packages (writeup/.Rprofile does the same for the report)
 ```
 
-The report runs R files in `new_code/analysis/` and `new_code/power/` live, using their `## ---- label ----` markers.
+The report runs R files in `new_code/analysis/` and `new_code/power/` each time it renders, using their `## ---- label ----` markers.
 
 The LLM scorer (`new_code/scoring/`) was frozen at the tag `llm-scorers-frozen` before any main data were collected. Later commits to `score.py` only changed what it reads and saves. Prompt and propositions are unchanged.
 

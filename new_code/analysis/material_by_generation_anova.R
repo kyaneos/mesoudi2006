@@ -1,7 +1,7 @@
 # The original's 4 (material) x 4 (generation) repeated-measures ANOVA, with
 # chains as the units and without gender, run on the original's data and on
 # this study's (primary scorer), and the figure of all four materials by
-# generation. The report runs this code live using the "## ---- label ----"
+# generation. The report runs this code each time it renders using the "## ---- label ----"
 # markers, after load_scores.R.
 
 ## ---- material-by-generation-anova ----
@@ -21,11 +21,11 @@ anova_rows <- function(scores, study) {
 }
 
 bind_rows(anova_rows(mesoudi, "Original"),
-          anova_rows(scorer_scores$Claude, "Replication")) |>
+          anova_rows(scores_by_model$Claude, "Replication")) |>
   knitr::kable(format = "latex", booktabs = TRUE, centering = FALSE, digits = 2,
                caption = paste("The original's material by generation ANOVA, with",
                                "chains as the units, Greenhouse-Geisser corrected,",
-                               "on the original's data and on this study's (Claude scorer)."))
+                               "on the original's data and on this study's."))
 
 ## ---- recall-by-gn ----
 # propositions recalled from each material at each generation, in the
@@ -40,7 +40,7 @@ dodge <- position_dodge(width = 0.15)
 
 by_material <- bind_rows(
   mutate(mesoudi, study = "Original (10 chains)"),
-  mutate(scorer_scores$Claude, study = "Replication (20 chains)")) |>
+  mutate(scores_by_model$Claude, study = "Replication (20 chains)")) |>
   summarize_materials(by = c("study", "generation"))
 
 ggplot(by_material, aes(x = generation, y = mean, color = material, shape = material)) +

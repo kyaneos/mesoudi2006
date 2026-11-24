@@ -46,7 +46,7 @@ KEY_PATH = PRIVATE / "coding_key_pilot.csv"
 RUNS_PATH = PRIVATE / f"llm_runs_{SOURCE}_{SCORER}.jsonl"
 # The final scores, one row per recall and paragraph, which the report reads
 SCORES_PATH = PRIVATE / f"llm_scores_{SOURCE}_{SCORER}.csv"
-# The hand codes: the coding Google Sheet downloaded as .xlsx, and the tab to compare against
+# The hand codes, from the coding Google Sheet downloaded as .xlsx, and the tab to compare against
 CODED_PATH = PRIVATE / "coded_pilot.xlsx"
 # The main study's hand-coded third: its coding sheet downloaded as .xlsx, and the key from coding_sheet.R
 STUDY_CODED_PATH = PRIVATE / "coded_study.xlsx"
@@ -356,7 +356,7 @@ def compare_totals(combined, scores, recalls):
             gaps.append(abs(his_d - its_d))
             print(f"{chain}     {his_d:6.2f}     {its_d:6.2f}   {gaps[-1]:.2f}")
     if gaps:
-        print(f"mean gap in D: {statistics.mean(gaps):.2f} propositions (prereg bar: 0.5 or less)")
+        print(f"mean gap in D: {statistics.mean(gaps):.2f} propositions (prereg limit: 0.5 or less)")
 
     # the paragraphs that are off by 2 or more, to look at
     for code in sorted(model):

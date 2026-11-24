@@ -1,16 +1,16 @@
 # The preregistered checks of the two LLM scorers against the hand-coded
-# third of the chains. The report runs this code live using the
+# third of the chains. The report runs this code each time it renders using the
 # "## ---- label ----" markers, after load_scores.R has read the scores.
 
 ## ---- scorer-validation-table ----
 # each hand-coded paragraph's score from the hand codes and from each model
-validation <- imap(scorer_scores, \(scores, scorer)
+validation <- imap(scores_by_model, \(scores, scorer)
   inner_join(hand_scores, scores, by = c("chain", "generation", "material"),
              suffix = c("_hand", "_model")) |>
     mutate(scorer = scorer)) |>
   list_rbind()
 
-# the preregistered bars, for when no second human coder is available
+# the preregistered limits, for when no second human coder is available
 min_r <- 0.90              # paragraph scores must correlate at least this well
 min_icc_lower <- 0.75      # and the ICC's lower 95% bound must reach this
 max_chain_gap <- 0.5       # a hand-coded chain's difference can be off by this much
@@ -37,14 +37,14 @@ validation |>
                col.names = c("Scorer", "r (at least 0.90)", "ICC lower bound (at least 0.75)",
                              "Mean chain gap (at most 0.5)", "Passes"),
                caption = paste("Each scorer against the hand-coded third of the",
-                               "chains, with the preregistered bars for when no",
+                               "chains, with the preregistered limits for when no",
                                "second human coder is available."))
 
 ## ---- social-minus-nonsocial-by-scorer ----
 # the planned test's number for every chain, from each scorer. Points on the
 # dashed line are chains the two scorers agree on exactly
-by_scorer <- inner_join(select(scorers$Claude, chain, Claude = difference),
-                        select(scorers$Gemma, chain, Gemma = difference), by = "chain")
+by_scorer <- inner_join(select(differences_by_model$Claude, chain, Claude = difference),
+                        select(differences_by_model$Gemma, chain, Gemma = difference), by = "chain")
 
 ggplot(by_scorer, aes(x = Claude, y = Gemma)) +
   geom_abline(linetype = "dashed", color = "grey50") +

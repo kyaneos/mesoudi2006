@@ -1,6 +1,6 @@
 # Sanity checks for the Mesoudi, Whiten & Dunbar (2006) Experiment 2
 # replication: how long people spent writing, whether recalls shrink down the
-# chain, and whether people actually read. The report runs this code live
+# chain, and whether people actually read. The report runs this code each time it renders
 # using the "## ---- label ----" markers, after data_prep.R's exclusions.
 
 ## ---- reading-times ----

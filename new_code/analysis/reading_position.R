@@ -1,6 +1,6 @@
-# Exploratory: whether a paragraph's position in the reading order affects
+# An exploratory analysis of whether a paragraph's position in the reading order affects
 # how much of it survives, which the balanced Latin square separates from
-# material. The report runs this code live using the "## ---- label ----"
+# material. The report runs this code each time it renders using the "## ---- label ----"
 # markers, after load_scores.R.
 
 ## ---- recall-by-reading-pos ----
@@ -17,10 +17,25 @@ orders <- tibble(
 
 # each chain's mean score for the paragraph it read in each position, across
 # its four generations
-by_position <- scorer_scores$Claude |>
+by_position <- scores_by_model$Claude |>
   left_join(distinct(recalls, chain, order), by = "chain") |>
   left_join(orders, by = c("order", "material")) |>
   summarize(score = mean(score), .by = c(chain, position))
+
+# does position matter? The same repeated-measures ANOVA as the original's,
+# with chains as the units and Greenhouse-Geisser corrected
+by_position |>
+  mutate(position = factor(position)) |>
+  afex::aov_ez(id = "chain", dv = "score", data = _, within = "position") |>
+  anova() |>
+  as_tibble(rownames = "Effect") |>
+  transmute(Effect = "Reading position",
+            df = sprintf("%.1f, %.1f", `num Df`, `den Df`),
+            F, p = format_p(`Pr(>F)`)) |>
+  knitr::kable(format = "latex", booktabs = TRUE, centering = FALSE, digits = 2,
+               caption = paste("Whether a paragraph's position in the reading order",
+                               "affects recall, with chains as the units,",
+                               "Greenhouse-Geisser corrected."))
 
 ggplot(by_position, aes(x = position, y = score)) +
   stat_summary(fun = mean, geom = "col", fill = "#C3DDF0", width = 0.6) +

@@ -1,6 +1,6 @@
 # Reads the frozen scorers' scores once, for every test and figure after it,
-# and defines the two small tools they share. The report runs this code live
-# using the "## ---- label ----" markers, after data_prep.R and power_sim.R.
+# and defines the two small tools they share. The report runs this code each time it renders
+# using the "## ---- label ----" markers, after data_prep.R and power_sim.R
 
 ## ---- load-scores ----
 # each material's mean score, with standard errors across chains, at each
@@ -33,7 +33,7 @@ read_scores <- function(path) {
 
 # Claude is the primary scorer and Gemma the sensitivity check
 scorer_paths <- c(Claude = scores_path, Gemma = gemma_path)
-scorer_scores <- map(scorer_paths[file.exists(scorer_paths)], read_scores)
+scores_by_model <- map(scorer_paths[file.exists(scorer_paths)], read_scores)
 # each chain's social minus non-social difference, plus the four pairs
-scorers <- map(scorer_scores, chain_difference)
-study_differences <- scorers$Claude
+differences_by_model <- map(scores_by_model, chain_difference)
+study_differences <- differences_by_model$Claude

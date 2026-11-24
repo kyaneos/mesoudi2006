@@ -1,5 +1,5 @@
 # Power simulation for the Mesoudi, Whiten & Dunbar (2006) Experiment 2 replication.
-# The report runs this code live, piece by piece, using the "## ---- label ----" markers.
+# The report runs this code each time it renders, piece by piece, using the "## ---- label ----" markers.
 # It also runs on its own with Rscript power_sim.R (about a minute).
 
 ## ---- setup ----
