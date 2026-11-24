@@ -88,9 +88,14 @@ knitr::opts_chunk$set(fig.process = function(path) {
 
 knitr::read_chunk(here::here("new_code", "power", "power_sim.R"))
 knitr::read_chunk(here::here("new_code", "analysis", "data_prep.R"))
-knitr::read_chunk(here::here("new_code", "analysis", "confirmatory.R"))
+knitr::read_chunk(here::here("new_code", "analysis", "sanity_checks.R"))
+knitr::read_chunk(here::here("new_code", "analysis", "load_scores.R"))
+knitr::read_chunk(here::here("new_code", "analysis", "social_vs_nonsocial_test.R"))
+knitr::read_chunk(here::here("new_code", "analysis", "pairwise_tests.R"))
+knitr::read_chunk(here::here("new_code", "analysis", "material_by_generation_anova.R"))
 knitr::read_chunk(here::here("new_code", "analysis", "scorer_validation.R"))
-knitr::read_chunk(here::here("new_code", "analysis", "exploratory.R"))
+knitr::read_chunk(here::here("new_code", "analysis", "reading_position.R"))
+knitr::read_chunk(here::here("new_code", "analysis", "g1_recall.R"))
 ```
 
 ```{r setup}
@@ -198,8 +203,6 @@ Two of these differences could matter. Online participants may be less attentive
 
 ### Methods Addendum (Post Data Collection)
 
-You can comment this section out prior to final report with data collection.
-
 #### Actual Sample
   Sample size, demographics, data exclusions based on rules spelled out in analysis plan
 
@@ -256,10 +259,6 @@ Responses are loaded from the study app's export, and because the pilot ran on t
 #| eval: !expr has_codes
 ```
 
-```{r include=F}
-#### Prepare data for analysis - create columns etc.
-```
-
 ### Confirmatory analysis
 
 Mesoudi et al. (2006) conclude that "human cultural transmission is biased toward information concerning social interactions over equivalent non-social information." This is the main inference of the paper. The original tested it in two steps. First, an overall ANOVA asked whether the four materials differed at all in how much of them survived, F(3, 24) = 12.99. This test does not say which materials did better, so it would have been just as significant if the physical paragraph had survived best. Second, four pairwise comparisons, each pairing a social paragraph with a non-social one, showed the direction of the difference. Neither step alone tests the claim.
@@ -272,8 +271,21 @@ If the average difference is positive and the test is significant, the effect re
 
 The planned test on the 20 complete chains, scored by the frozen Claude scorer, with the frozen Gemma scorer as a sensitivity check.
 
-```{r confirmatory-test}
+```{r load-scores}
 #| eval: !expr has_scores
+```
+
+```{r social-vs-nonsocial-test}
+#| eval: !expr has_scores
+```
+
+```{r pairwise-tests}
+#| eval: !expr has_scores
+```
+
+```{r material-by-generation-anova}
+#| eval: !expr has_scores
+#| message: false
 ```
 
 ```{r recall-by-gn}
@@ -309,31 +321,6 @@ The planned test on the 20 complete chains, scored by the frozen Claude scorer, 
 #| fig-width: 6
 #| fig-height: 3.5
 ```
-
-#### Confirmatory test on simulated data
-
-Until the data are collected, this section runs the confirmatory test on one simulated study. The study uses the planned condition from the power analysis, which is 20 chains at 75% of Mesoudi's effect, scored by a scorer that agrees with true scores at only r = 0.90. Because the effect is built into the simulation, the estimate should land near the built-in difference, which is 75% of Mesoudi's mean difference. The seed is fixed, and the draw is reported as is. Once the real data are in, `chain_difference()` will turn them into `study_differences`, and the rest of the code below will run unchanged.
-
-```{r confirmatory-sim}
-# the built-in difference: 75% of Mesoudi's
-built_in <- 0.75 * mean(real_differences)
-
-# one simulated study at the planned condition, measured by the r = 0.90
-# scorer
-set.seed(2006)
-true_differences <- rnorm(20, mean = built_in, sd = sd(real_differences))
-study_differences <- true_differences +
-  rnorm(20, mean = 0, sd = sd(real_differences) * scorer_noise)
-study_p <- sign_flip_p(study_differences)
-
-tibble(chains = 20,
-       estimate = mean(study_differences),
-       built_in = built_in,
-       chains_positive = sum(study_differences > 0)) |>
-  knitr::kable(digits = 2)
-```
-
-The estimate is `r round(mean(study_differences), 2)` propositions against a built-in `r round(built_in, 2)`, and the test gives p `r if (study_p < 0.001) "< 0.001" else paste("=", round(study_p, 3))`. This is one study. The power curve in the Power Analysis shows how often a study like this one succeeds as the number of chains and the size of the effect change.
 
 ### Exploratory analyses
 

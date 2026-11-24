@@ -1,6 +1,6 @@
 # The preregistered checks of the two LLM scorers against the hand-coded
 # third of the chains. The report runs this code live using the
-# "## ---- label ----" markers, after confirmatory.R has read the scores.
+# "## ---- label ----" markers, after load_scores.R has read the scores.
 
 ## ---- scorer-validation-table ----
 # each hand-coded paragraph's score from the hand codes and from each model

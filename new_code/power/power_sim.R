@@ -46,9 +46,12 @@ sign_flip_p <- function(differences, n_flips = 5000) {
   # multiplying gives every round's mean difference at once, which is much
   # faster than a loop that flips one round at a time
   flipped_means <- (signs %*% differences) / n
-  # how often a flipped mean is as far from zero as the real one; the tiny
+  # how many flipped means are as far from zero as the real one; the tiny
   # 1e-9 allowance keeps rounding error from missing exact ties
-  mean(abs(flipped_means) >= abs(mean(differences)) - 1e-9)
+  extreme <- sum(abs(flipped_means) >= abs(mean(differences)) - 1e-9)
+  # the real data counts as one more arrangement, so p is never exactly 0
+  # (Phipson & Smyth, 2010)
+  (extreme + 1) / (n_flips + 1)
 }
 
 real_p <- sign_flip_p(real_differences)

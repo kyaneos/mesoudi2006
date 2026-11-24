@@ -12,11 +12,16 @@ mesoudi2006/
 │   └── figures/                          figures render saves, in pilot/ and main/
 ├── new_code/
 │   ├── analysis/
-│   │   ├── data_prep.R           loads data, exclusion rules, sanity checks, asserts
-│   │   ├── confirmatory.R        planned test (H1), the four pairs (H2), and their figures
-│   │   ├── scorer_validation.R   LLM scorers checked against the hand codes
-│   │   ├── exploratory.R         reading position and first-generation analyses
-│   │   └── make_anon_data.R      writes anonymized files in data/
+│   │   ├── data_prep.R                      loads data, exclusion rules, asserts
+│   │   ├── sanity_checks.R                  writing time, recall length, reading pace
+│   │   ├── load_scores.R                    reads the LLM scores once for every test
+│   │   ├── social_vs_nonsocial_test.R       planned test (H1) and its figure
+│   │   ├── pairwise_tests.R                 the four pairs (H2)
+│   │   ├── material_by_generation_anova.R   the original's ANOVA and its figure
+│   │   ├── scorer_validation.R              LLM scorers checked against the hand codes
+│   │   ├── reading_position.R               recall by reading position
+│   │   ├── g1_recall.R                      first-generation recall vs the original
+│   │   └── make_anon_data.R                 writes anonymized files in data/
 │   ├── power/
 │   │   └── power_sim.R           power simulation
 │   ├── scoring/
