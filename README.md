@@ -1,15 +1,17 @@
-# Replication of Mesoudi, Whiten & Dunbar (2006), Experiment 2
+# Replication of Mesoudi, Whiten, and Dunbar (2006), Experiment 2
 
-This repository holds a preregistered replication of Experiment 2 from Mesoudi, Whiten and Dunbar (2006), "A bias for social information in human cultural transmission," *British Journal of Psychology*, 97, 405–423 (https://doi.org/10.1348/000712605X85871). Participants pass four short paragraphs along transmission chains of four people, and asks whether social information survives retelling better than non-social information.
+This repository holds a preregistered replication of Experiment 2 from Mesoudi, Whiten, and Dunbar (2006), "A bias for social information in human cultural transmission," *British Journal of Psychology*, 97, 405–423 (https://doi.org/10.1348/000712605X85871). In it, participants passed four short paragraphs along transmission chains of four people, to test whether social information survives retelling better than nonsocial information.
+
+Preregistration (release `v1.0-prereg`): https://doi.org/10.5281/zenodo.24232620
 
 ## File structure
 
 ```
 mesoudi2006/
 ├── writeup/
-│   ├── Replication Report Template.qmd   full replication report
-│   ├── Replication-Report-Template.pdf   full rendered report
-│   └── figures/                          figures render saves, in pilot/ and main/
+│   ├── replication report.qmd               full replication report
+│   ├── replication-report.pdf               full rendered report
+│   └── figures/                             figures report render saves, in pilot/ and main/
 ├── new_code/
 │   ├── analysis/
 │   │   ├── data_prep.R                      loads data, exclusion rules, asserts
@@ -23,21 +25,22 @@ mesoudi2006/
 │   │   ├── g1_recall.R                      first-generation recall vs the original
 │   │   └── make_anon_data.R                 writes anonymized files in data/
 │   ├── power/
-│   │   └── power_sim.R           power simulation
+│   │   └── power_sim.R                      power simulation
 │   ├── scoring/
-│   │   ├── score.py              LLM scorer
-│   │   ├── prompt.txt            LLM scorer prompt
-│   │   └── propositions.csv      the 56 propositions, 14 per paragraph
-│   ├── coding_sheet.R            makes blind hand-coding sheet
-│   └── whispers/                 web app (git submodule)
-├── data/                         anonymized data (see Data below)
-│   └── private/                  raw data, coding sheets, scorer logs (gitignored, not in the repo)
-├── original_paper/               the original article (Mesoudi et al. 2006)
+│   │   ├── score.py                         LLM scorer
+│   │   ├── prompt.txt                       LLM scorer prompt
+│   │   └── propositions.csv                 the 56 propositions, 14 per paragraph
+│   ├── coding_sheet.R                       makes blind hand-coding sheet
+│   └── whispers/                            web app (git submodule)
+├── data/                                    anonymized data (see Data below)
+│   └── private/                             raw data, coding sheets, scorer logs (gitignored, not in the repo)
+├── original_paper/                          the original article (Mesoudi et al., 2006)
 ├── original_code/
-│   └── mesoudi_whiten_dunbar_2006/   Mesoudi's published data and code (git submodule)
-├── presentation/                 slides for final presentation
-├── renv.lock                     exact R package versions (see Rerunning the analysis)
-└── renv/, .Rprofile              renv's setup, which loads the project's packages (writeup/.Rprofile does the same for the report)
+│   └── mesoudi_whiten_dunbar_2006/          Mesoudi's published data and code (git submodule)
+├── presentation/                            slides for final presentation
+├── mesoudi2006.Rproj                        RStudio project; opening it starts R in this folder
+├── renv.lock                                exact R package versions (see Rerunning the analysis)
+└── renv/, .Rprofile                         renv's setup, which loads the project's packages (writeup/.Rprofile does the same for the report)
 ```
 
 The report runs R files in `new_code/analysis/` and `new_code/power/` each time it renders, using their `## ---- label ----` markers.
@@ -79,17 +82,18 @@ The other files link recalls to hand codes and scores, each once for the pilot (
 - `coded_*-anon.xlsx`: hand codes. The `rubric` tab lists the propositions; each other tab is one coder, one row per recall, 1 if a proposition is present
 - `llm_scores_*_claude-anon.csv` and `llm_scores_study_gemma-anon.csv`: each frozen scorer's score for each recall and paragraph (`material`), out of 14. Main-study recalls are named by chain and generation, e.g. C03G2
 
-Pre-registration (release `v1.0-prereg`): https://doi.org/10.5281/zenodo.24232620
-
 ## Rerunning the analysis
 
 Requires R (4.6) and Quarto. Must be connected to internet.
 
 1. Clone with the submodules: `git clone --recursive https://github.com/kyaneos/mesoudi2006.git`
-2. Open R in the repo's top folder and run `renv::restore()`. This installs the exact package versions in `renv.lock` into a library just for this project
-3. From `writeup/`, render the report:
+2. From `writeup/`, render the report:
 
-        quarto render "Replication Report Template.qmd"
+        quarto render "replication report.qmd"
+
+    In RStudio, open `mesoudi2006.Rproj` first, so R starts in the repo's top folder, then open the report and click Render.
+
+    The first render installs the exact package versions in `renv.lock` into a library just for this project, which takes a few minutes. The chunks in the .qmd are mostly empty and are filled from the R files at render time, so all chunks must be rendered at the same time. Rendering the PDF needs LaTeX, which `quarto install tinytex` installs.
 
 The LLM scores are already in `data/`. Rerunning the scorer itself (`new_code/scoring/score.py`) needs the private raw data and an Anthropic API key, which you likely do not have if you are reading this!
 

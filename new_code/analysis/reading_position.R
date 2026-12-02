@@ -1,7 +1,7 @@
-# An exploratory analysis of whether a paragraph's position in the reading order affects
-# how much of it survives, which the balanced Latin square separates from
-# material. The report runs this code each time it renders using the "## ---- label ----"
-# markers, after load_scores.R.
+# An exploratory analysis of whether a paragraph's position in the reading
+# order affects how much of it survives, which the balanced Latin square
+# separates from material. The report runs this code each time it renders
+# using the "## ---- label ----" markers, after load_scores.R.
 
 ## ---- recall-by-reading-pos ----
 # which material each chain read in each position, from the app's four
@@ -20,26 +20,37 @@ orders <- tibble(
 by_position <- scores_by_model$Claude |>
   left_join(distinct(recalls, chain, order), by = "chain") |>
   left_join(orders, by = c("order", "material")) |>
-  summarize(score = mean(score), .by = c(chain, position))
+  group_by(chain, position) |>
+  summarize(score = mean(score), .groups = "drop")
 
 # does position matter? The same repeated-measures ANOVA as the original's,
 # with chains as the units and Greenhouse-Geisser corrected
-by_position |>
+position_model <- by_position |>
   mutate(position = factor(position)) |>
-  afex::aov_ez(id = "chain", dv = "score", data = _, within = "position") |>
-  anova() |>
+  afex::aov_ez(id = "chain", dv = "score", data = _, within = "position")
+position_eta <- effectsize::eta_squared(position_model,
+                                        alternative = "two.sided")
+
+anova(position_model) |>
   as_tibble(rownames = "Effect") |>
   transmute(Effect = "Reading position",
             df = sprintf("%.1f, %.1f", `num Df`, `den Df`),
-            F, p = format_p(`Pr(>F)`)) |>
-  knitr::kable(format = "latex", booktabs = TRUE, centering = FALSE, digits = 2,
-               caption = paste("Whether a paragraph's position in the reading order",
-                               "affects recall, with chains as the units,",
-                               "Greenhouse-Geisser corrected."))
+            F,
+            eta = position_eta$Eta2_partial,
+            eta_ci = format_ci(position_eta$CI_low, position_eta$CI_high),
+            p = format_p(`Pr(>F)`)) |>
+  knitr::kable(
+    format = "latex", booktabs = TRUE, centering = FALSE, digits = 2,
+    col.names = c("Effect", "df", "F", "Partial eta sq.", "95% CI", "p"),
+    caption = paste(
+      "Whether a paragraph's position in the reading order affects recall,",
+      "with chains as the units, Greenhouse-Geisser corrected."))
 
 ggplot(by_position, aes(x = position, y = score)) +
   stat_summary(fun = mean, geom = "col", fill = "#C3DDF0", width = 0.6) +
-  stat_summary(fun.data = mean_se, geom = "linerange", linewidth = 1, color = "grey25") +
+  stat_summary(fun.data = mean_se, geom = "linerange",
+               linewidth = 1, color = "grey25") +
   geom_point(color = "#1565C0", alpha = 0.6,
-             position = position_jitter(width = 0.15, height = 0, seed = 1)) +
+             position = position_jitter(width = 0.15, height = 0,
+                                        seed = 1)) +
   labs(x = "Position in the reading order", y = "Propositions recalled")

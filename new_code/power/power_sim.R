@@ -1,14 +1,17 @@
-# Power simulation for the Mesoudi, Whiten & Dunbar (2006) Experiment 2 replication.
-# The report runs this code each time it renders, piece by piece, using the "## ---- label ----" markers.
-# It also runs on its own with Rscript power_sim.R (about a minute).
+# Power simulation for the Mesoudi, Whiten, and Dunbar (2006) Experiment 2
+# replication. The report runs this code each time it renders, piece by
+# piece, using the "## ---- label ----" markers. This file can also run on
+# its own with Rscript power_sim.R (about a minute).
 
 ## ---- setup ----
 library(tidyverse)
 set.seed(240) # the same random numbers on every render
 
-# SciMinds colors: a blue ramp, darker = bigger effect
-sciminds_ramp <- c("0.5" = "#A6D0EA", "0.75" = "#58A6D6", "1" = "#2A7CBE")
-# monospace figure text, and a lighter panel so the palest blue stays visible
+# SciMinds colors: a blue gradient, darker for a bigger effect
+sciminds_blue_gradient <- c("0.5" = "#A6D0EA", "0.75" = "#58A6D6",
+                            "1" = "#2A7CBE")
+# monospace figure text, and a lighter panel so the palest blue stays
+# visible
 theme_set(theme_gray(base_family = "mono") +
             theme(panel.background = element_rect(fill = "grey97")))
 
@@ -19,10 +22,11 @@ mesoudi_url <- paste0(
   "a27a5c3024d55c47d17b30e6cdea7dd28c24e9fc/",
   "mesoudi2006_exp2_data.csv")
 mesoudi <- read_csv(mesoudi_url, show_col_types = FALSE) |>
-  rename(score = correct_recall) # propositions recalled correctly, out of 14
+  # propositions recalled correctly, out of 14
+  rename(score = correct_recall)
 
 ## ---- chain-difference ----
-# each chain's social minus non-social difference, plus the four pairs
+# each chain's social minus nonsocial difference, plus the four pairs
 chain_difference <- function(data) {
   data |>
     group_by(chain, material) |>
@@ -49,44 +53,60 @@ sign_flip_p <- function(differences, n_flips = 5000) {
   # how many flipped means are as far from zero as the real one; the tiny
   # 1e-9 allowance keeps rounding error from missing exact ties
   extreme <- sum(abs(flipped_means) >= abs(mean(differences)) - 1e-9)
-  # the real data counts as one more arrangement, so p is never exactly 0
-  # (Phipson & Smyth, 2010)
+  # the real data is one more possible set of signs (none flipped), so it's
+  # added to both counts: the flips (n_flips + 1) and the extreme ones,
+  # since it is always as extreme as itself. This keeps p from ever being
+  # exactly 0 (Phipson & Smyth, 2010)
   (extreme + 1) / (n_flips + 1)
 }
 
 real_p <- sign_flip_p(real_differences)
 
 ## ---- bootstrap-effect ----
-boot_means <- map_dbl(1:10000,
-                      \(i) mean(sample(real_differences, replace = TRUE)))
+# the interval of a mean difference: resample the chains with replacement
+# 10,000 times, and take the middle 95% (or another level) of the
+# resampled means
+bootstrap_ci <- function(differences, level = 0.95, n_boot = 10000) {
+  boot_means <- map_dbl(1:n_boot,
+                        \(i) mean(sample(differences, replace = TRUE)))
+  tail <- (1 - level) / 2
+  quantile(boot_means, c(tail, 1 - tail))
+}
 
-# the range of plausible effects
-boot_ci <- quantile(boot_means, c(0.025, 0.975))
-# the low end as a share of his effect
+boot_ci <- bootstrap_ci(real_differences)
+# the low end as a share of the original's effect
 boot_low_share <- boot_ci[1] / mean(real_differences)
 
 ## ---- mesoudi-effects ----
 # readable test names, in the order the tables and figure show them
-test_labels <- c(difference = "Social vs non-social",
+test_labels <- c(difference = "Social vs nonsocial",
                  gossip_vs_individual = "Gossip vs individual",
                  gossip_vs_physical = "Gossip vs physical",
-                 social_vs_individual = "Social vs individual",
-                 social_vs_physical = "Social vs physical")
+                 social_vs_individual = "Everyday social vs individual",
+                 social_vs_physical = "Everyday social vs physical")
 
-# Mesoudi's effect for each test: the mean and SD of his 10 chain
-# differences, and the cutoff it is tested at (0.01 for the pairs, his
-# Bonferroni level)
+# the original's effect for each test: the mean and SD of its 10 chain
+# differences, and the alpha it is tested at (0.01 for the pairs, the
+# original's Bonferroni level)
 mesoudi_effects <- chain_difference(mesoudi) |>
+# reshape table from wide to long, so one row per chain per test
   pivot_longer(difference:social_vs_physical,
                names_to = "test", values_to = "chain_difference") |>
   mutate(test = factor(test, levels = names(test_labels),
                        labels = test_labels)) |>
   group_by(test) |>
   summarize(mean = mean(chain_difference), sd = sd(chain_difference)) |>
-  mutate(alpha = if_else(test == "Social vs non-social", 0.05, 0.01))
+  mutate(alpha = if_else(test == "Social vs nonsocial", 0.05, 0.01))
 
-knitr::kable(mesoudi_effects, digits = 2,
-             col.names = c("test", "mean difference", "SD", "cutoff"))
+knitr::kable(
+  mesoudi_effects,
+  format = "latex", booktabs = TRUE, centering = FALSE,
+  digits = 2,
+  col.names = c("Test", "Mean difference", "SD", "Alpha"),
+  caption = paste(
+    "The original's effect for each test, from the data of Mesoudi et al.",
+    "(2006): the mean and SD of the 10 chains' differences, in",
+    "propositions, and the alpha each test is held to."))
 
 ## ---- one-experiment ----
 # scorer noise, as a share of the true SD, that makes measured and true
@@ -101,7 +121,8 @@ one_experiment <- function(n_chains, effect) {
     this_mean <- effect * mesoudi_effects$mean[i]
     this_sd <- mesoudi_effects$sd[i]
     true <- rnorm(n_chains, mean = this_mean, sd = this_sd)
-    measured <- true + rnorm(n_chains, mean = 0, sd = this_sd * scorer_noise)
+    noise <- rnorm(n_chains, mean = 0, sd = this_sd * scorer_noise)
+    measured <- true + noise
     # 1,000 flips keeps the render to about a minute
     sign_flip_p(measured, n_flips = 1000)
   })
@@ -111,18 +132,23 @@ one_experiment <- function(n_chains, effect) {
 # each test
 estimate_power <- function(n_chains, effect, n_sims = 1000) {
   # one row per test, one column per simulated study, so each row is
-  # compared with its own test's cutoff
+  # compared with its own test's alpha
   p_values <- replicate(n_sims, one_experiment(n_chains, effect))
   tibble(test = mesoudi_effects$test,
          power = rowMeans(p_values < mesoudi_effects$alpha))
 }
 
 ## ---- no-effect ----
-# with no effect, each test should come out significant at about its cutoff
+# with no effect, each test should come out significant at about its alpha
 estimate_power(n_chains = 20, effect = 0, n_sims = 2000) |>
-  mutate(cutoff = mesoudi_effects$alpha) |>
-  knitr::kable(digits = 3,
-               col.names = c("test", "share significant", "cutoff"))
+  mutate(alpha = mesoudi_effects$alpha) |>
+  knitr::kable(
+    format = "latex", booktabs = TRUE, centering = FALSE, digits = 3,
+    col.names = c("Test", "Share significant", "Alpha"),
+    caption = paste(
+      "With no effect built in, the share of 2,000 simulated studies of 20",
+      "chains that came out significant for each test. Each share should",
+      "be close to the test's alpha."))
 
 ## ---- power-sims ----
 # 4 to 48 chains in steps of 4, so the reading orders balance
@@ -137,10 +163,10 @@ ggplot(power, aes(x = n_chains, y = power, color = factor(effect))) +
   geom_line(linewidth = 0.8) +
   facet_wrap(~test, nrow = 1, labeller = label_wrap_gen(width = 10)) +
   scale_x_continuous(breaks = c(12, 24, 36, 48)) +
-  scale_color_manual(values = sciminds_ramp,
+  scale_color_manual(values = sciminds_blue_gradient,
                      labels = c("50%", "75%", "100%")) +
   labs(x = "Number of chains", y = "Power",
-       color = "True effect\n(share of\nMesoudi's)")
+       color = "True effect\n(share of the\noriginal's)")
 
 ## ---- chains-needed ----
 # the fewest chains that reach a power target, or "> 48" if none do
@@ -159,24 +185,36 @@ chains_table <- power |>
             .groups = "drop") |>
   arrange(test, desc(effect))
 
-knitr::kable(chains_table, digits = 2,
-             col.names = c("test", "share of Mesoudi's effect",
-                           "chains for 80% power", "chains for 90% power",
-                           "chains for 95% power", "power at 20 chains"))
-
 # planned test at 20 chains and 75% of the effect
 power_at_20 <- power |>
-  filter(test == "Social vs non-social", effect == 0.75, n_chains == 20) |>
+  filter(test == "Social vs nonsocial", effect == 0.75, n_chains == 20) |>
   pull(power)
 
 # and at 50% of the effect
 power_at_20_half <- power |>
-  filter(test == "Social vs non-social", effect == 0.5, n_chains == 20) |>
+  filter(test == "Social vs nonsocial", effect == 0.5, n_chains == 20) |>
   pull(power)
 
-# the two social-paragraph pairs at 20 chains and 75% of the effect, averaged
+# the two social-paragraph pairs at 20 chains and 75% of the effect,
+# averaged
 social_pairs_at_20 <- power |>
-  filter(test %in% c("Social vs individual", "Social vs physical"),
+  filter(test %in% c("Everyday social vs individual", "Everyday social vs physical"),
          effect == 0.75, n_chains == 20) |>
   pull(power) |>
   mean()
+
+# LaTeX reads a bare % in a caption as the start of a comment, so it's
+# written \\%
+knitr::kable(
+  chains_table,
+  format = "latex", booktabs = TRUE, centering = FALSE,
+  digits = 2,
+  # a small gap after every 3 rows, so each test's rows sit together
+  linesep = c("", "", "\\addlinespace"),
+  col.names = c("Test", "True effect", "80%", "90%", "95%",
+                "Power at 20"),
+  caption = paste(
+    "The fewest chains, in steps of 4, that reach 80\\%, 90\\%, and 95\\%",
+    "power for each test and true effect (as a share of the original's",
+    "effect, from the data of Mesoudi et al., 2006), and the power at",
+    "the planned 20 chains."))

@@ -1,43 +1,63 @@
-# The planned test (H1): each chain's social minus non-social difference,
-# with a sign-flip test, for both scorers, and the figure that shows the
-# difference by generation. The report runs this code each time it renders using the
-# "## ---- label ----" markers, after load_scores.R.
+# The planned test (H1): each chain's social minus nonsocial difference,
+# with a sign-flip test, in the original and this study, and the figure that
+# shows the difference by generation. The report runs this code each time it
+# renders using the "## ---- label ----" markers, after load_scores.R.
 
 ## ---- social-vs-nonsocial-test ----
 set.seed(2006) # the same flips on every render
 
-imap(differences_by_model, \(differences, scorer) tibble(
-  Scorer = scorer,
-  Chains = nrow(differences),
-  `Mean difference` = mean(differences$difference),
-  `Chains above 0` = sum(differences$difference > 0),
-  p = format_p(sign_flip_p(differences$difference)))) |>
-  list_rbind() |>
-  knitr::kable(format = "latex", booktabs = TRUE, centering = FALSE, digits = 3,
-               caption = paste("The planned test: each chain's social minus",
-                               "non-social difference, in propositions, with a",
-                               "two-sided sign-flip test (5,000 flips, alpha = 0.05)."))
+# the original's chains first, then this study's with each scorer
+planned <- list(
+  Original = chain_difference(mesoudi)$difference,
+  Replication = differences_by_model$Claude$difference,
+  `Replication (Gemma)` = differences_by_model$Gemma$difference)
+
+# every p before any interval, so adding the intervals didn't change which
+# random flips each p got
+p_values <- map_dbl(planned, sign_flip_p)
+intervals <- map(planned, bootstrap_ci)
+
+tibble(Data = names(planned),
+       Chains = map_int(planned, length),
+       `Mean difference` = map_dbl(planned, mean),
+       `95% CI` = map_chr(intervals, \(ci) format_ci(ci[1], ci[2])),
+       `Chains above 0` = map_int(planned, \(x) sum(x > 0)),
+       p = format_p(p_values)) |>
+  knitr::kable(
+    format = "latex", booktabs = TRUE, centering = FALSE, digits = 2,
+    caption = paste(
+      "The planned test: each chain's social minus nonsocial difference,",
+      "in propositions, with its bootstrapped 95\\% interval (10,000",
+      "resamples of the chains) and a two-sided sign-flip test (5,000",
+      "flips, alpha = 0.05). The original row uses the data of Mesoudi et",
+      "al. (2006), and the Gemma row is the sensitivity check."))
 
 ## ---- social-vs-nonsocial ----
-# propositions recalled per social paragraph (gossip and social) and per
-# non-social paragraph (individual and physical) at each generation, in the
-# original and in this study with the primary scorer. The gap between the two
-# lines is what the planned test measures
+# propositions recalled per social paragraph (gossip and everyday social) and per
+# nonsocial paragraph (individual and physical) at each generation, in the
+# original and in this study with the primary scorer. The gap between the
+# two lines is what the planned test measures
 social_vs_nonsocial <- bind_rows(
   mutate(mesoudi, study = "Original (10 chains)"),
   mutate(scores_by_model$Claude, study = "Replication (20 chains)")) |>
-  mutate(kind = if_else(material %in% c("gossip", "social"), "Social", "Non-social"),
-         kind = factor(kind, levels = c("Social", "Non-social"))) |>
-  # each chain's mean per kind at each generation, then the mean across chains
-  summarize(score = mean(score), .by = c(study, chain, generation, kind)) |>
+  mutate(kind = if_else(material %in% c("gossip", "social"),
+                        "Social", "Nonsocial"),
+         kind = factor(kind, levels = c("Social", "Nonsocial"))) |>
+  # each chain's mean per kind at each generation, then the mean across
+  # chains
+  group_by(study, chain, generation, kind) |>
+  summarize(score = mean(score), .groups = "drop") |>
+  group_by(study, generation, kind) |>
   summarize(mean = mean(score), se = sd(score) / sqrt(n()),
-            .by = c(study, generation, kind))
+            .groups = "drop")
 
 ggplot(social_vs_nonsocial, aes(x = generation, y = mean, color = kind)) +
   geom_errorbar(aes(ymin = mean - se, ymax = mean + se), width = 0.1) +
   geom_line() +
   geom_point(size = 2) +
   facet_wrap(~study) +
-  scale_color_manual(values = c(Social = "#1565C0", `Non-social` = "grey40"), name = NULL) +
+  scale_color_manual(
+    values = c(Social = "#1565C0", `Nonsocial` = "grey40"),
+    name = NULL) +
   scale_x_continuous(breaks = 1:4, labels = paste0("G", 1:4)) +
   labs(x = "Generation", y = "Propositions recalled")

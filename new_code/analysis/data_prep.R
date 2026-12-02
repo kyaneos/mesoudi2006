@@ -1,7 +1,6 @@
-# Data preparation for the Mesoudi, Whiten & Dunbar (2006)
-# Experiment 2 replication. The report runs this code each time it renders, piece by piece,
-# using the "## ---- label ----" markers, so paths are relative to writeup/.
-# Chunk options (when a piece runs, figure captions) stay in the report.
+# Data preparation for the Mesoudi, Whiten, and Dunbar (2006) Experiment 2
+# replication. The report runs this code each time it renders, piece by
+# piece, using the "## ---- label ----" markers.
 
 ## ---- import-data ----
 # The raw data are in the whispers PocketBase on sciminds.cloud (lab
@@ -26,19 +25,23 @@ if (has_data) responses <- filter(responses, test == pilot)
 # the coded sheet is there, the hand-codes chunk below is skipped
 which_data <- if (pilot) "pilot" else "study"
 coded_path <- here::here("data", paste0("coded_", which_data, "-anon.xlsx"))
-key_path <- here::here("data", paste0("coding_key_", which_data, "-anon.csv"))
+key_path <- here::here("data",
+                       paste0("coding_key_", which_data, "-anon.csv"))
 has_codes <- file.exists(coded_path)
 
 # the frozen scorers' scores, one row per recall and paragraph, from
-# new_code/scoring/score.py: Claude, the primary, and Gemma, the sensitivity check
-scores_path <- here::here("data", paste0("llm_scores_", which_data, "_claude-anon.csv"))
-gemma_path <- here::here("data", paste0("llm_scores_", which_data, "_gemma-anon.csv"))
+# new_code/scoring/score.py: Claude, the primary, and Gemma, the sensitivity
+# check
+scores_path <- here::here(
+  "data", paste0("llm_scores_", which_data, "_claude-anon.csv"))
+gemma_path <- here::here(
+  "data", paste0("llm_scores_", which_data, "_gemma-anon.csv"))
 has_scores <- has_data && file.exists(scores_path)
 
 ## ---- exclusion-rules ----
-# The preregistered exclusion rules, written out as code. The app applied
-# the same rules as participants went (src/lib/server/gate.js in whispers), so this also
-# checks every decision it made
+# The preregistered exclusion rules. The app applied them as each recall
+# came in (src/lib/server/gate.js in whispers). This runs them again on the
+# saved data, to check every decision the app made
 canary_word <- "erstwhile"  # the word the hidden note asks an AI to use
 min_typed_share <- 0.5      # at least half as many keystrokes as characters
 min_words <- 10             # nearly empty: under 10 words,
@@ -51,14 +54,18 @@ long_words <- function(text) {
   unique(str_extract_all(tolower(text), "[a-z]{4,}")[[1]])
 }
 
+# the rules, named as the app names them
+rule_names <- c("canary", "not_typed", "outside_help",
+                "near_empty", "off_topic", "instructed_response")
+
 rules <- responses |>
-  filter(status %in% c("passed", "held", "excluded")) |>
+  filter(status %in% c("passed", "excluded")) |>
   mutate(
     # clear fails: excluded, and the generation runs again
     canary = str_detect(tolower(recall_raw), canary_word),
     not_typed = large_insertions > 0 |
       keystrokes < min_typed_share * nchar(recall_raw),
-    said_outside_help = outside_help %in% "Yes",
+    outside_help = outside_help %in% "Yes",
     # borderline: held until the recall is read
     near_empty = str_count(recall_raw, "\\S+") < min_words &
       str_count(recall_raw, "\\S+") <
@@ -66,27 +73,34 @@ rules <- responses |>
     # a recall with no long words has nothing to compare: not off topic
     off_topic = coalesce(map2_dbl(recall_raw, input_text, \(recall, read)
       mean(long_words(recall) %in% long_words(read))) < min_overlap, FALSE),
-    failed_instructed = !instructed_passed
+    instructed_response = !instructed_passed
   )
 
 # how many recalls each rule caught
 rules |>
-  summarize(across(canary:failed_instructed, sum)) |>
+  summarize(across(all_of(rule_names), sum)) |>
   pivot_longer(everything(), names_to = "rule", values_to = "recalls") |>
-  knitr::kable(format = "latex", booktabs = TRUE, centering = FALSE, caption = paste(
-    "Recalls caught by each exclusion rule. Canary, not typed and outside",
-    "help excluded a recall; near empty, off topic and failed instructed held",
-    "it for review."))
+  knitr::kable(
+    format = "latex", booktabs = TRUE, centering = FALSE,
+    col.names = c("Rule", "Recalls"),
+    caption = paste(
+      "Recalls caught by each exclusion rule. Canary, not typed and",
+      "outside help excluded a recall; near empty, off topic and",
+      "instructed response held it for review."))
 
 # every recall a rule caught, with what the app decided, only if any were
 caught <- rules |>
-  pivot_longer(canary:failed_instructed, names_to = "rule", values_to = "caught") |>
+  pivot_longer(all_of(rule_names),
+               names_to = "rule", values_to = "caught") |>
   filter(caught) |>
-  summarize(rules = paste(rule, collapse = ", "), .by = c(chain, generation, status))
+  group_by(chain, generation, status) |>
+  summarize(rules = paste(rule, collapse = ", "), .groups = "drop")
 if (nrow(caught) > 0) {
-  knitr::kable(caught, format = "latex", booktabs = TRUE, centering = FALSE,
-               col.names = c("Chain", "Generation", "Outcome", "Caught by"),
-               caption = "Each recall a rule caught, and what happened to it.")
+  knitr::kable(
+    caught,
+    format = "latex", booktabs = TRUE, centering = FALSE,
+    col.names = c("Chain", "Generation", "Outcome", "Caught by"),
+    caption = "Each recall a rule caught, and what happened to it.")
 }
 
 ## ---- exclusions ----
@@ -107,9 +121,12 @@ responses |>
     .default = status
   )) |>
   count(outcome, name = "recalls") |>
-  knitr::kable(format = "latex", booktabs = TRUE, centering = FALSE, caption = paste(
-    "What happened to each recall. Excluded recalls and those whose",
-    "participant left were rerun with a new participant."))
+  knitr::kable(
+    format = "latex", booktabs = TRUE, centering = FALSE,
+    col.names = c("Outcome", "Recalls"),
+    caption = paste(
+      "What happened to each recall. Excluded recalls and those whose",
+      "participant left were rerun with a new participant."))
 
 # only accepted recalls go on to scoring
 recalls <- filter(responses, status == "passed")
@@ -123,21 +140,21 @@ recalls <- filter(recalls, chain %in% complete$chain)
 
 ## ---- asserts ----
 # rules the prepared data must follow. If one breaks, the render stops
-assertthat::assert_that(all(responses$test == pilot),
-            msg = "the data mix test rows and real rows")
-
 generations <- recalls |>
-  summarize(gens = paste(sort(generation), collapse = ""), .by = chain)
+  group_by(chain) |>
+  summarize(gens = paste(sort(generation), collapse = ""), .groups = "drop")
 assertthat::assert_that(all(generations$gens == "1234"),
-            msg = "a complete chain doesn't have exactly generations 1 to 4")
+  msg = "a complete chain doesn't have exactly generations 1 to 4")
 
 # each recall next to the one its chain passed on just before it
 handoffs <- recalls |>
   arrange(chain, generation) |>
-  mutate(passed_on = lag(recall_passed), .by = chain) |>
+  group_by(chain) |>
+  mutate(passed_on = lag(recall_passed)) |>
+  ungroup() |>
   filter(generation > 1)
 assertthat::assert_that(all(handoffs$input_text == handoffs$passed_on),
-            msg = "a generation didn't read what the one before it passed on")
+  msg = "a generation didn't read what the one before it passed on")
 
 ## ---- hand-codes ----
 # the rubric tab turns each column header back into its material. The
@@ -159,8 +176,10 @@ hand_scores <- hand_codes |>
   pivot_longer(any_of(rubric$point),
                names_to = "point", values_to = "present") |>
   left_join(select(rubric, point, material), by = "point") |>
-  summarize(score = sum(present == 1, na.rm = TRUE),
-            .by = c(coder, recall, material)) |>
+  group_by(coder, recall, material) |>
+  summarize(score = sum(present == 1, na.rm = TRUE), .groups = "drop") |>
   # skip tabs nobody has coded yet, since blank cells would count as zeros
-  filter(sum(score) > 0, .by = coder) |>
+  group_by(coder) |>
+  filter(sum(score) > 0) |>
+  ungroup() |>
   left_join(select(key, recall, chain, generation), by = "recall")
