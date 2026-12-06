@@ -52,3 +52,30 @@ for (which_data in c("pilot", "study")) {
     }
   }
 }
+
+# each scorer's present/absent answer for every proposition in every run,
+# on the main study's recalls and on the original's (the scorer choice). The
+# quotes each answer came with are participant text, so they're left out
+for (recalls_scored in c("study", "mesoudi")) {
+  for (scorer in c("claude", "gemma")) {
+    runs_file <- file.path(private, paste0("llm_runs_", recalls_scored, "_",
+                                           scorer, ".jsonl"))
+    if (file.exists(runs_file)) {
+      log_lines <- read_lines(runs_file) |>
+        map(\(line) jsonlite::fromJSON(line, simplifyVector = FALSE))
+      # only the frozen prompt's runs. The original's recalls were also
+      # scored while the prompt was being written, and the frozen prompt's
+      # runs are the last in the log
+      frozen <- log_lines[[length(log_lines)]]$version
+      log_lines |>
+        keep(\(log_line) log_line$version == frozen) |>
+        map(\(log_line) tibble(recall = log_line$recall, run = log_line$seed,
+                               proposition = names(log_line$answers),
+                               present = map_lgl(log_line$answers,
+                                                 \(answer) answer[[1]]))) |>
+        list_rbind() |>
+        write_csv(file.path(data_dir, paste0("llm_runs_", recalls_scored, "_",
+                                             scorer, "-anon.csv")))
+    }
+  }
+}

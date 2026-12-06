@@ -7,7 +7,7 @@
 # which material each chain read in each position, from the app's four
 # orders (whispers src/lib/materials.js). Each order is one row of a
 # balanced Latin square
-orders <- tibble(
+reading_orders <- tibble(
   order = rep(1:4, each = 4),
   position = rep(1:4, times = 4),
   material = c("gossip", "social", "physical", "individual",
@@ -17,27 +17,33 @@ orders <- tibble(
 
 # each chain's mean score for the paragraph it read in each position, across
 # its four generations
-by_position <- scores_by_model$Claude |>
+position_means <- scores_by_model$Claude |>
   left_join(distinct(recalls, chain, order), by = "chain") |>
-  left_join(orders, by = c("order", "material")) |>
+  left_join(reading_orders, by = c("order", "material")) |>
   group_by(chain, position) |>
   summarize(score = mean(score), .groups = "drop")
 
+# the mean across chains at each position, for the text
+position_averages <- position_means |>
+  group_by(position) |>
+  summarize(score = mean(score))
+
 # does position matter? The same repeated-measures ANOVA as the original's,
 # with chains as the units and Greenhouse-Geisser corrected
-position_model <- by_position |>
+position_model <- position_means |>
   mutate(position = factor(position)) |>
   afex::aov_ez(id = "chain", dv = "score", data = _, within = "position")
-position_eta <- effectsize::eta_squared(position_model,
-                                        alternative = "two.sided")
+position_effect_size <- effectsize::eta_squared(position_model,
+                                                alternative = "two.sided")
 
 anova(position_model) |>
   as_tibble(rownames = "Effect") |>
   transmute(Effect = "Reading position",
             df = sprintf("%.1f, %.1f", `num Df`, `den Df`),
             F,
-            eta = position_eta$Eta2_partial,
-            eta_ci = format_ci(position_eta$CI_low, position_eta$CI_high),
+            eta = position_effect_size$Eta2_partial,
+            eta_ci = format_ci(position_effect_size$CI_low,
+                               position_effect_size$CI_high),
             p = format_p(`Pr(>F)`)) |>
   knitr::kable(
     format = "latex", booktabs = TRUE, centering = FALSE, digits = 2,
@@ -46,7 +52,7 @@ anova(position_model) |>
       "Whether a paragraph's position in the reading order affects recall,",
       "with chains as the units, Greenhouse-Geisser corrected."))
 
-ggplot(by_position, aes(x = position, y = score)) +
+ggplot(position_means, aes(x = position, y = score)) +
   stat_summary(fun = mean, geom = "col", fill = "#C3DDF0", width = 0.6) +
   stat_summary(fun.data = mean_se, geom = "linerange",
                linewidth = 1, color = "grey25") +

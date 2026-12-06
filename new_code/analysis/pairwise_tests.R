@@ -1,45 +1,43 @@
 # The four pairwise comparisons (H2), each pairing a social material with a
 # nonsocial one, on the original's data and on this study's (primary
-# scorer), plus gossip vs everyday social, which is reported descriptively. The
-# report runs this code each time it renders using the "## ---- label ----"
-# markers, after load_scores.R.
+# scorer), plus gossip vs everyday social, which is reported descriptively.
+# The report runs this code each time it renders using the
+# "## ---- label ----" markers, after load_scores.R.
 
 ## ---- pairwise-tests ----
 set.seed(2006) # the same flips on every render
 
 # each pair's per-chain differences, from the original and from this study
-original_pairs <- chain_difference(mesoudi) |>
+mesoudi_pairs <- chain_differences(mesoudi) |>
   mutate(gossip_vs_social = gossip - social)
-replication_pairs <- study_differences |>
+replication_pairs <- differences_by_model$Claude |>
   mutate(gossip_vs_social = gossip - social)
 
-# each pair is the same sign-flip test as the planned test, at the
-# original's Bonferroni-corrected 0.01
-pairs <- c(`Gossip vs individual` = "gossip_vs_individual",
-           `Gossip vs physical` = "gossip_vs_physical",
-           `Everyday social vs individual` = "social_vs_individual",
-           `Everyday social vs physical` = "social_vs_physical",
-           `Gossip vs everyday social` = "gossip_vs_social")
+# each pair is the same sign-flip test as H1, at the original's
+# Bonferroni-corrected 0.01. The names are the table's, the values the
+# columns they come from
+pair_columns <- c(`Gossip vs individual` = "gossip_vs_individual",
+                  `Gossip vs physical` = "gossip_vs_physical",
+                  `Everyday social vs individual` = "social_vs_individual",
+                  `Everyday social vs physical` = "social_vs_physical",
+                  `Gossip vs everyday social` = "gossip_vs_social")
 
-# every p before any interval, so adding the intervals didn't change which
-# random flips each p got
-original_p <- map_dbl(pairs, \(x) sign_flip_p(original_pairs[[x]]))
-replication_p <- map_dbl(pairs, \(x) sign_flip_p(replication_pairs[[x]]))
+# every p first, so the intervals don't change which random flips each
+# p gets
+mesoudi_p <- map_dbl(mesoudi_pairs[pair_columns], sign_flip_p)
+replication_p <- map_dbl(replication_pairs[pair_columns], sign_flip_p)
 # 99% intervals, to match the pairs' alpha of 0.01
-original_ci <- map(pairs, \(x) {
-  bootstrap_ci(original_pairs[[x]], level = 0.99)
-})
-replication_ci <- map(pairs, \(x) {
-  bootstrap_ci(replication_pairs[[x]], level = 0.99)
-})
+ci_99 <- \(differences) bootstrap_ci(differences, level = 0.99)
+mesoudi_ci <- map(mesoudi_pairs[pair_columns], ci_99)
+replication_ci <- map(replication_pairs[pair_columns], ci_99)
 
 tibble(
-  Pair = names(pairs),
-  original = map_dbl(pairs, \(x) mean(original_pairs[[x]])),
-  original_ci = map_chr(original_ci, \(ci) format_ci(ci[1], ci[2])),
-  original_p = format_p(original_p),
-  replication = map_dbl(pairs, \(x) mean(replication_pairs[[x]])),
-  replication_ci = map_chr(replication_ci, \(ci) format_ci(ci[1], ci[2])),
+  Pair = names(pair_columns),
+  mesoudi = map_dbl(mesoudi_pairs[pair_columns], mean),
+  mesoudi_ci = map_chr(mesoudi_ci, format_interval),
+  mesoudi_p = format_p(mesoudi_p),
+  replication = map_dbl(replication_pairs[pair_columns], mean),
+  replication_ci = map_chr(replication_ci, format_interval),
   replication_p = format_p(replication_p)) |>
   knitr::kable(
     format = "latex", booktabs = TRUE, centering = FALSE, digits = 2,

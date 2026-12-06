@@ -33,42 +33,31 @@ csl: ../apa.csl
 
 ## Introduction
 
-@mesoudi2006 asked whether some kinds of information survive transmission better than others. They used the transmission chain method, in which one participant’s recall becomes the subsequent participant’s stimulus, so that information fidelity and loss can be tracked as it travels. In Experiment 2, the first participant in a four-person chain read four short paragraphs, wrote down what they remembered, and then that written recall was given to the next participant in the chain. The four paragraphs matched in structure and were close in length, each containing 14 propositions across 5 sentences and written as a chain of events linked causally and temporally so that no paragraph was more coherent than another. However, the content type of these paragraphs differed: gossip about third-party social relationships, everyday social interactions, individual behavior, and physical events. Every generation of the chain’s recall was scored against the original paragraph, using @kintsch1974 propositional analysis. The target finding for this replication is that social information survived transmission better than nonsocial information, which the original showed through the effect of content type on how many original propositions were recalled correctly, F(3, 24\) \= 12.99. Gossip and everyday social information each survived transmission better than individual behavior or physical events, and gossip did not differ significantly from everyday social information, F(1, 9) = 2.40, which the authors attributed to the presence of people interacting with each other. This report tests three hypotheses from the original:
+How do people pass models of their world to others? Much of what we know is passed to us by someone else: a teacher explains a subject, a coworker describes a task, and a friend describes a person we have never met. Some kinds of content may be passed on more easily than others. Transmission chain experiments test this directly. A description or narrative is given to one person, their retelling is passed on to the next, and so on; each step down the chain is called a generation. Comparing each generation's retelling with the original shows what information is retained when transferred from one person to another.
 
-- H1: Social information survives transmission better than nonsocial information (confirmatory)
-- H2: Each kind of social information survives transmission better than each kind of nonsocial information
-- H3: Gossip survives transmission better than everyday social information (descriptive)
+@mesoudi2006 used transmission chains to ask whether social information survives better than nonsocial information. In their Experiment 2, chains of four people passed on their recalls of four short paragraphs. These paragraphs, matched in length and structure, contained information about gossip (an affair with a married professor), everyday social interactions (asking someone for directions), individual actions (rushing to a lecture), and the physical environment (hot weather leading to forest fires). Each retelling was scored by how many of the original paragraph’s propositions, smaller countable units of meaning, it still contained. The two social paragraphs survived better than the two nonsocial ones, and gossip and everyday social information did not differ reliably, which the authors attributed to both involving people interacting with each other. This report tests three hypotheses from the original:
 
-My current research asks how descriptions of people change as they pass between people, analyzing the compression and content convergence of social information across generations of transmission. I chose to replicate Mesoudi et al.’s experiment because it is a simpler version of the study I am about to run. However, while Mesoudi et al. are interested in how differing content in general survives transmission, I am interested in how differing *social* content (relationships, traits, actions, locations) about a single person survives transmission when presented all at once in one recall. Their four paragraphs were designed to vary widely from nonsocial to social in content, so this replication tested whether a multi-generational chain is a sensitive enough instrument to detect content effects at all. If it could not separate narratives that differ this greatly, it would likely also not separate smaller differences in social content such as relationships and traits. I replicated Experiment 2 online with US adults from Prolific, through a web application built for a planned chain study that passed each recall to the next participant (see Procedure). The main differences from the original, running the study online, scoring recalls with LLMs, and setting the sample size by simulation, are described in Methods.
+- **H1:** Social information survives transmission better than nonsocial information (confirmatory)
+- **H2:** Each kind of social information survives transmission better than each kind of nonsocial information
+- **H3:** Gossip survives transmission better than everyday social information (descriptive)
 
-::: {.callout-note}
+I replicated Experiment 2 online with US adults from Prolific, through a web application built for chain studies that pass each recall to the next participant (see **Procedure**). The main differences from the original, running the study online, scoring recalls with LLMs, and setting the sample size by simulation, are described in **Methods**.
+
+::: callout-note
 ## Links
-Repository: [https://github.com/kyaneos/mesoudi2006](https://github.com/kyaneos/mesoudi2006)  
-Preregistration: [doi.org/10.5281/zenodo.24232620](https://doi.org/10.5281/zenodo.24232620) (OSF registration: [osf.io/r27u4](https://osf.io/r27u4))  
-Experiment code: [github.com/kyaneos/whispers](https://github.com/kyaneos/whispers) (also in the repository at `new_code/whispers/`)  
+
+Repository: <https://github.com/kyaneos/mesoudi2006>\
+Preregistration: [doi.org/10.5281/zenodo.24232620](https://doi.org/10.5281/zenodo.24232620) (OSF registration: [osf.io/r27u4](https://osf.io/r27u4))\
+Hosted experiment (test mode): [whispers.sciminds.app](https://whispers.sciminds.app/?k=1a92573e7c01f81cf31a36136d7dc7d8&test=1)\
+Experiment code: [github.com/kyaneos/whispers](https://github.com/kyaneos/whispers) (also in the repository at `new_code/whispers/`)\
 Original paper: [2006_mesoudi_social_information_bias.pdf](https://github.com/kyaneos/mesoudi2006/blob/main/original_paper/2006_mesoudi_social_information_bias.pdf) (Retrieved on Oct 12, 2026 from [doi.org/10.1348/000712605X85871](https://doi.org/10.1348/000712605X85871))
 :::
-
 
 ## Methods
 
 ### Power Analysis
 
-#### One row of data
-
-Each row of the data is one participant's recall of one paragraph. It records the chain, the participant's generation, which material the paragraph was, the paragraph's position in the chain's original reading order (1 to 4), and the score. The score is the number of the paragraph's 14 original propositions the participant recalled correctly, scored against the original (F0) paragraph at every generation, as in @mesoudi2006. Each participant contributes four rows, so 20 chains of four generations give 320 rows.
-
-| chain | generation | material | position | score |
-|-------|------------|----------|----------|-------|
-| 3     | 2          | social   | 3        | 9     |
-
-#### How the simulated data is made
-
-Because the chain is the unit of analysis, the simulation skips individual recalls and simulates the one number per chain that the planned test sees, the chain's social minus nonsocial difference (defined below). A simulated study draws one difference per chain from a normal distribution with the SD of Mesoudi's 10 real differences and a mean set to a share of his mean difference. Each of the four pairwise differences is simulated the same way.
-
-The mean and SD come from the raw data for Experiment 2, which Mesoudi has since published ([github.com/amesoudi/mesoudi_whiten_dunbar_2006](https://github.com/amesoudi/mesoudi_whiten_dunbar_2006)). His `correct_recall` column is the same measure as `score` here, so it is renamed.
-
-All of the code in this section is in `new_code/power/power_sim.R` and runs each time this report renders.
+Because the chain is the unit of analysis, the simulation does not model individual recalls. Instead, it simulates one number per chain: the chain's average score on the social materials (gossip and everyday social) minus its average on the nonsocial materials (individual and physical), across all four generations. A positive difference means more of the original social material survived the chain. Each simulated difference is drawn from a normal distribution with the SD of Mesoudi's 10 real differences, from his published data ([github.com/amesoudi/mesoudi_whiten_dunbar_2006](https://github.com/amesoudi/mesoudi_whiten_dunbar_2006)), and a mean set to a share of his mean difference, plus noise for an automated scorer that agrees with human coding at r = 0.90. The four pairwise differences are simulated the same way. A scorer biased toward one material is not modeled, because scorer validation tests for this separately (see **Analysis Plan**). All of the code in this section is in `new_code/power/power_sim.R`.
 
 ```{r read-script}
 #| include: false
@@ -77,6 +66,8 @@ pilot <- FALSE
 
 # each captioned figure is saved as figures/<set>/fig<number>-<set>-<chunk name>.png,
 # numbered in the order the report numbers them
+
+# pilot/main
 figure_set <- if (pilot) "pilot" else "main"
 figure_number <- 0
 knitr::opts_hooks$set(fig.cap = function(options) {
@@ -109,166 +100,191 @@ knitr::read_chunk(here::here("new_code", "analysis", "g1_recall.R"))
 #| message: false
 ```
 
-The simulation also adds noise for an automated scorer that agrees with human coding at r = 0.90, about what such a scorer would add to a chain's difference once its errors on the 16 paragraph scores are averaged. If human coders agree with each other at less than 0.90, a scorer that passes could be noisier, and the power reported here would be somewhat optimistic. A scorer biased toward one material is not modeled, because the validation checks for that separately (see Analysis Plan).
-
-#### The planned test
-
-Because the chain is the unit, the test sees one number per chain. This number is the chain's average score on the social materials (gossip and everyday social) minus its average score on the nonsocial materials (individual and physical), across all four generations. Every score is already measured against the original paragraph, so a positive difference means more of the original social material survived the chain. This matches Mesoudi's material effect, which is also averaged over generations.
-
 ```{r chain-difference}
 ```
 
-The test is a sign-flip permutation test. If social and nonsocial information are transmitted equally well, each chain's difference is just noise, and it is as likely to be negative as positive. Flipping each chain's sign at random 5,000 times shows what the mean difference looks like when there is no effect. The p-value is the share of flipped means at least as far from zero as the real mean.
+The test is a sign-flip permutation test. If social and nonsocial information are transmitted equally well, each chain's difference is as likely to be negative as positive, so flipping each chain's sign at random 5,000 times shows what the mean difference looks like with no effect. The p-value is the share of flipped means at least as far from zero as the real mean.
 
 ```{r sign-flip}
 ```
 
-All 10 of Mesoudi's per-chain differences are positive, so the exact p is 2/1,024 $\approx$ 0.002, and the 5,000 random flips estimate it at `r round(real_p, 3)`.
-
-Because Mesoudi's effect comes from only 10 chains, it is a single draw, and the true effect could be smaller. To see how much smaller is plausible, I bootstrapped his 10 per-chain differences, resampling them with replacement 10,000 times and taking the mean each time.
+All 10 of the original's differences are positive, so the exact p is 2/1,024 $\approx$ 0.002, which the flips estimate at `r round(mesoudi_planned_p, 3)`. Because the original's effect comes from only 10 chains, the true effect could be smaller, so I bootstrapped the original's 10 differences (10,000 resamples).
 
 ```{r bootstrap-effect}
 ```
 
-The 95% interval runs from `r round(boot_ci[1], 2)` to `r round(boot_ci[2], 2)` propositions, around his observed `r round(mean(real_differences), 2)`. Its low end is about `r round(100 * boot_low_share)`% of his effect. This is why I plan around 75% of his effect, with 50% as a more pessimistic case. With only 10 chains, the interval itself is rough.
+The 95% interval runs from `r round(boot_ci[1], 2)` to `r round(boot_ci[2], 2)` propositions around his observed `r round(mean(mesoudi_differences), 2)`. Its low end is about `r round(100 * boot_low_share)`% of his effect, so I planned around 75% of it, with 50% as a pessimistic case.
 
-#### Power
-
-The first table below gives Mesoudi's mean and SD for each test. For every combination of number of chains and true effect, I simulated 1,000 studies and ran the tests on each. The number of chains ranges from 4 to 48 in multiples of 4, so the reading orders balance, and the true effect is 100%, 75%, or 50% of Mesoudi's. Power is the share of studies that came out significant, at p < 0.05 for the planned test and at p < 0.01 for the four pairwise comparisons, which is Mesoudi's Bonferroni-corrected level. The gossip versus everyday social comparison is left out, because the original found no significant difference to power for.
+For each number of chains from 4 to 48, in multiples of 4 so the reading orders balance, and each true effect of 100%, 75%, or 50% of the original study's, I simulated 1,000 studies. Power is the share that came out significant, at p \< 0.05 for the planned test and at the original's Bonferroni-corrected p \< 0.01 for the four pairs. Gossip versus everyday social is left out, because the original found no significant difference between them. When the simulated effect was zero, each test was significant about as often as its alpha.
 
 ```{r mesoudi-effects}
+#| results: hide
 ```
 
 ```{r one-experiment}
 ```
 
 ```{r no-effect}
+#| results: hide
 ```
-
-As a check, I ran the same simulation with no effect at all. Each test should then come out significant only as often as its cutoff allows, about 5% of the time for the planned test and 1% for the pairs, and it does.
 
 ```{r power-sims}
 ```
 
 ```{r power-curve}
-#| fig-cap: "Each panel is one test, and the first panel is the planned test. Each line is one true effect size, with darker lines for bigger effects, and the dashed line marks 80% power."
+#| fig-cap: "Each panel is one test. The first panel is the planned test. Each line is one true effect size, with darker lines for bigger effects. The dashed line marks 80% power."
 #| fig-width: 9
 #| fig-height: 3.5
 ```
 
-The table below gives the smallest number of chains that reaches 80%, 90%, and 95% power, and the power at 20 chains.
-
 ```{r chains-needed}
 ```
 
-The original study ran 10 chains and found that social material beat nonsocial material by `r round(mean(real_differences), 2)` propositions per chain. Because an effect from 10 chains is likely inflated, and the low end of its bootstrapped interval is about `r round(100 * boot_low_share)`% of the observed effect, I planned for 75% of it, which 8 chains detect with 80% power. I preregistered 20 chains, the fewest at which the planned test and all four pairwise comparisons have at least 80% power at the original's effect size. At 20 chains, the planned test has `r sprintf("%.2f", power_at_20)` power at 75% of the effect and `r round(power_at_20_half, 2)` at half of it, with a scorer that agrees with human coding at r = 0.90. Twenty is also a multiple of four, so each reading order ran in five chains. A significant result would replicate the social bias, and a non-significant one would argue against an effect even half the size of Mesoudi's. At 75% of the effect, the two comparisons pairing the everyday social paragraph with a nonsocial one have only about `r round(social_pairs_at_20, 2)` power, so any pair that was not significant would be reported as underpowered.
+At 75% of the effect, the planned test needs only `r filter(chains_table, test == "Social vs nonsocial", effect_share == 0.75)$chains_for_80` chains for 80% power. I preregistered 20, the fewest at which the planned test and all four pairs reach 80% power at the original's effect, and a multiple of four, so each reading order ran in five chains. At 20 chains, the planned test has `r sprintf("%.2f", planned_power_at_20)` power at 75% of the effect and `r round(planned_power_at_20_half, 2)` at half of it, so a non-significant result would argue against an effect even half the size of Mesoudi's. The two pairs with everyday social have only about `r round(social_pairs_at_20, 2)` power at 75%, so a non-significant pair would be reported as underpowered.
 
 ### Planned Sample
 
-I recruited adults living in the US through Prolific, paid $3 for an estimated 10 minutes. Prolific's filters required fluent English and an approval rate of at least 95%, and the web application ran only on a laptop or desktop computer. Based on the power analysis, I preregistered 20 chains (80 participants). Because each generation could start only after the one before it, places were released 20 at a time, one generation at a time, and each excluded recall added one place for its rerun. Collection ended when 20 chains were complete, so this number alone determined the final sample.
+I recruited adults living in the US through Prolific, paid \$3 for an estimated 10 minutes. Prolific's filters required fluent English and an approval rate of at least 95%, and the web application ran only on a laptop or desktop computer. Based on the power analysis, I preregistered 20 chains (80 participants). Collection ended when 20 chains were complete, so this number alone determined the final sample.
 
 ### Materials
 
-The materials are the four paragraphs reproduced in Appendix B of @mesoudi2006, which I used verbatim. Each paragraph was "designed to constitute a comparable linear chain of events linked causally and temporally." This was meant to keep any one paragraph from being easier to remember simply because it told a more coherent story. The gossip paragraph, for example, reads: "Nancy is having an affair with her married college professor. Nancy recently became pregnant with the professor's child. The professor promised Nancy that he would leave his wife, but since Nancy told him she was pregnant, the professor refused to see her. So Nancy told the professor's wife about the affair. The professor's wife was so upset that she left the professor." As in the original, "the bracketed labels, indicating the type of material and the numbers of words, sentences and propositions, were not presented to the participants." The original states that order "was now counterbalanced," but does not say how, and Mesoudi no longer remembers (personal communication, November 13, 2026). The order in which the first generation of participants recalled the paragraphs varies across chains, which suggests the order varied. I therefore rotated chains through four orders from a balanced Latin square, in which each paragraph appears once in each position and follows every other paragraph once. Mesoudi also published a propositional breakdown of the four paragraphs alongside his data, which divides each paragraph into its 14 propositions. This breakdown, with each proposition restated in plain words for coders, served as the coding sheet for scoring.
+I used verbatim the four paragraphs reproduced in Appendix B of @mesoudi2006 . Each paragraph was "designed to constitute a comparable linear chain of events linked causally and temporally." This was meant to keep any one paragraph from being easier to remember simply because it told a more coherent story. As in the original, "the bracketed labels, indicating the type of material and the numbers of words, sentences and propositions, were not presented to the participants." The original states that order "was now counterbalanced," but does not say how, and Mesoudi no longer remembers (personal communication, November 13, 2026). In the original data, first-generation participants recalled the paragraphs in different orders across chains, which suggests the reading order varied. I therefore rotated chains through four orders from a balanced Latin square, in which each paragraph appears once in each position and follows every other paragraph once. Mesoudi also published a propositional breakdown of the four paragraphs alongside his data, which divides each paragraph into its 14 propositions. This breakdown, with each proposition restated in plain words for coders, served as the coding sheet for scoring.
 
 ### Procedure
 
 Because the design of Experiment 2 was "largely identical to that of Experiment 1," I followed the procedure described for Experiment 1: "A booklet was produced that contained on the first page the instruction, 'please read the following text through once. When you have finished turn the page', followed by the material. The second page contained the instruction, 'now, without turning back, please write out as best you can the text you just read. Be as accurate as possible, but don't worry if you can't remember it all. When you have finished turn the page', followed by a blank space for recall. A final sheet solicited the age and gender of the participant, and thanked them for participating, whereupon the experimenter debriefed them as to the nature of the study." As in the original, "no distractor task was performed, and no time limit was set. At no point in the procedure did either the printed instructions or the experimenter state that the experiment was a memory test, that the material had come from another participant, or that their recall would be passed on to another participant."
 
-In this replication, the booklet was a web application, which showed each page as its own screen, kept the original instructions word for word, collected each recall, and passed it to the next participant in the chain. Before the task, participants answered a question on English fluency and an instructions check that repeated until they passed it. The text screen then held them for a minimum reading time, set at 400 words per minute for the length of their text. This is faster than a typical reading pace, so the minimum stopped skimming without holding up a normal reader. The text could not be selected or copied. Because participants could not physically turn the page back, the text disappeared before the recall screen appeared. On the recall screen, pasting was blocked, and the application logged how each recall was typed and whether the participant left the page. Both screens also carried instructions that participants could not see, which directed an AI to use an uncommon word in its response, so that AI-assisted recalls could be flagged. After recalling, participants answered an honesty item about outside help and an instructed-response item alongside the age and gender questions. They then read the debrief and returned to Prolific. In the original, the experimenter typed each recall into the next participant's booklet. My application passed each recall on only once it cleared the exclusion checks in the Analysis Plan, automatically correcting its spacing and nothing else. Participants were paid whether or not their recall was excluded.
+In this replication, the booklet was replaced by a web application, which showed each page as its own screen, kept the original instructions word for word, collected each recall, and passed it to the next participant in the chain. Before the task, participants answered a question on English fluency and an instructions check that repeated until they passed it. The text screen then held them for a minimum reading time, set at 400 words per minute for the length of their text. This is faster than a typical reading pace, so it prevented skimming without slowing down a typical reader. The text could not be selected or copied. Because participants could not physically turn the page back, the text disappeared before the recall screen appeared. On the recall screen, pasting was blocked, and the application logged how each recall was typed and whether the participant left the page. Both screens also contained hidden instructions telling an AI to use an uncommon word in its response, so that AI-assisted recalls could be flagged. After recalling, participants answered an honesty item about outside help and an instructed-response item alongside the age and gender questions. They then read the debrief and returned to Prolific. In the original, the experimenter typed each recall into the next generation participant's booklet. The application corrected each recall's spacing and passed it on to the next generation only once it cleared the exclusion checks in the **Analysis Plan**. Participants were paid whether or not their recall was excluded.
+
+```{r numbers-for-methods, ref.label = c("import-data", "exclusion-rules", "exclusions", "complete-chains", "demographics", "writing-times", "words-per-generation", "reading-pace", "hand-codes", "load-scores", "material-by-generation-anova", "scorer-choice", "scorer-validation-table", "social-minus-nonsocial-by-scorer", "proposition-agreement")}
+#| include: false
+#| fig-keep: none
+# The Methods and some of the Results quote numbers that the data chunks
+# below compute, and knitr only knows what has already run. So this runs
+# those chunks early, without showing anything. They run again, shown,
+# where they appear in the Results
+```
 
 ### Analysis Plan
 
 I kept the original's two analysis rules. First, "each chain is treated as an independent unit of analysis, rather than each participant," because "the recalls of each participant within a single chain are not statistically independent of one another." Second, "recall in each generation was always compared with the original (F0) material, not the previous generation's recall." This means every recall was scored as the number of a paragraph's 14 original propositions it contains, giving four scores per participant and sixteen per chain.
 
-**Key analysis.** The confirmatory test is the social versus nonsocial contrast (H1). For each chain, I averaged its scores on the gossip and everyday social paragraphs across all four generations, did the same for the individual and physical paragraphs, and took the difference. I then ran a two-sided sign-flip permutation test (described in the Power Analysis) on these per-chain differences, with 5,000 flips at $\alpha$ = 0.05. The effect would count as replicated if the mean difference was positive and p < 0.05.
+**Key analysis.** **The confirmatory test is the social versus nonsocial contrast (H1).** For each chain, I averaged its scores on the gossip and everyday social paragraphs across all four generations, did the same for the individual and physical paragraphs, and took the difference. I then ran a two-sided sign-flip permutation test (described in the **Power Analysis**) on these per-chain differences, with 5,000 flips at $\alpha$ = 0.05. **The effect would count as replicated if the mean difference was positive and p \< 0.05.**
 
-Additionally, I report three secondary analyses: 1) the original 4 (material) x 4 (generation) repeated-measures ANOVA, with chains as the units, without gender, and with Greenhouse-Geisser correction, 2) Mesoudi's own multilevel reanalysis, published with his data, and 3) the original's four social versus nonsocial pairwise comparisons (H2), each run as the same sign-flip test on that pair's per-chain differences, at the original's Bonferroni-corrected $\alpha$ = 0.01. Without gender, the ANOVA's material effect becomes F(3, 27), and on Mesoudi's data it gives 11.81 against the published F(3, 24) = 12.99, which included gender. The gossip versus everyday social comparison (H3) is reported descriptively, because a non-significant difference in this sample would not by itself replicate the original null.
+Additionally, I report three secondary analyses: 1) the original 4 (material) x 4 (generation) repeated-measures ANOVA, with chains as the units and with Greenhouse-Geisser correction, 2) the original's own multilevel reanalysis, published with their data, and 3) the original's four social versus nonsocial pairwise comparisons (**H2**), each run as the same sign-flip test on that pair's per-chain differences, at the original's Bonferroni-corrected $\alpha$ = 0.01. The original's ANOVA also included chain gender, which this study did not balance. Without gender, the material effect on the original's data is F(3, 27) = `r format_number(filter(anova_table, Study == "Original", Effect == "Material")$F)`, against the published F(3, 24) = 12.99. The gossip versus everyday social comparison (**H3**) is reported descriptively, because a non-significant difference in this sample would not by itself replicate the original null.
 
-Recalls were scored by two LLMs at temperature 0, Claude Opus 4.6 and a local Gemma 4 model, with the exact model versions recorded in the frozen scoring code. Each checked the whole recall for each of the 56 propositions. Following Mesoudi's coding guide, a proposition counted as present only if the recall stated it, in any words with the same meaning, such as "class" for "lecture". Nothing a reader would have to infer was credited. Because Claude's output can vary between runs even at temperature 0, it scored each recall three times, with the propositions in a different random order each time, and its score for each proposition was the majority of the three. Gemma gives the same output every time at temperature 0, so it scored each recall once. Because a scoring prompt can be adjusted until it gives a desired answer, the prompt was developed only on the pilot chains and on the original study's recalls, which Mesoudi shared and scored himself, then frozen along with both model versions before any main data were scored. Whichever model agreed better with the human scores on these recalls was the primary scorer, and the other served as a sensitivity check.
+Recalls were scored by two LLMs at temperature 0: Claude Opus 4.6 and a local Gemma 4 model. The exact model versions are recorded in the frozen scoring code. Each checked the whole recall for each of the 56 propositions. Following the original's coding guide, a proposition counted as present only if the recall stated it, in any words with the same meaning, such as "class" for "lecture". Nothing a reader would have to infer was credited. Because Claude's output can vary between runs even at temperature 0, it scored each recall three times, with the propositions in a different random order each time, and its score for each proposition was the majority of the three. Gemma gives the same output every time at temperature 0, so it scored each recall once. Because a scoring prompt can be adjusted until it gives a desired answer, the prompt was developed only on the pilot chains and on the original study's recalls, which Mesoudi shared and scored himself, then frozen along with both model versions before any main data were scored. Whichever model agreed better with the human scores on these recalls was the primary scorer, and the other served as a sensitivity check.
 
-I hand coded about a third of the chains using Mesoudi's propositional breakdown. Human coders made the same judgment as the models, marking each of the 56 propositions present or absent in any wording. The original first divided each recall into its own propositions, which gave a measure of recall quantity. Because the confirmatory test only uses recall accuracy, I skipped this step. Because I knew the hypothesis, I coded these recalls in shuffled order with the chain and generation hidden. The material could not be hidden, since the text itself gives it away. Additionally, if a second coder was available, they would code a subset of the same chains blind to the hypothesis, and I would report our agreement alongside the original's.
+I hand coded about a third of the chains using the original's propositional breakdown. Human coders made the same judgment as the models, marking each of the 56 propositions present or absent in any wording. The original first divided each recall into its own propositions, which gave a measure of recall quantity. Because the confirmatory test only uses recall accuracy, I skipped this step. To avoid bias as an experimenter with knowledge of the hypothesis, I coded these recalls in shuffled order with the chain and generation hidden. The material could not be hidden, since the text itself indicates which content category it belongs to. Additionally, if a second coder was available, they would code a subset of the same chains blind to the hypothesis, and I would report our agreement alongside the original's.
 
-Human coding is the standard, so automated scoring passed only if it agreed with the hand coding at least as well as two human coders agree with each other:
+Automated scoring passed only if it agreed with the hand coding at least as well as two human coders agree with each other:
 
 - Each model's paragraph totals had to correlate with mine at least as highly as the two human coders' totals correlated, or at a Pearson r of at least 0.90 if no second coder was available, with an ICC lower 95% bound of at least 0.75.
 - Because a scorer that credits one kind of material more readily than another would bias the confirmatory test directly, I computed each hand-coded chain's difference from the model's scores and from the hand codes. The mean absolute gap between them had to be no larger than the gap between the two human coders, or 0.5 propositions if no second coder was available.
 
 If either condition failed, or if the two models disagreed on the confirmatory result, meaning their mean differences had opposite signs or only one was significant, I would hand code every recall. I also report Claude's agreement with itself across its three runs, the agreement between the two models, and Cohen's kappa for single propositions. All human and model scores are released with the analysis code.
 
-Exclusions targeted only recalls that did not reflect the task. A poor recall is still a result, and excluding it would inflate how much appears to survive. Clear failures were excluded, and that generation of the chain was rerun with a new participant. These were recalls that contained the word requested by the hidden instructions, came from a participant who reported outside help on the honesty item, or were inserted rather than typed according to the typing log. The rules that needed a cutoff had fixed thresholds, set from the pilot data before collection began. A recall typed with fewer keystrokes than half its characters, or with any single jump of more than 20 characters, was inserted rather than typed. Borderline cases, in which the recall was under 10 words and under a quarter of the words in the text it was given, shared less than 15% of its four-letter-or-longer words with that text, or came from a participant who failed the instructed-response item, held the chain until I reviewed them. For each, I only judged whether the recall was an attempt to recall the text. Leaving the page was logged, and a participant who was away for more than 10 minutes was timed out, and that generation was rerun.
+Exclusions targeted only recalls that did not reflect the task. Recalls that were simply poor were kept, because excluding them would inflate how much appears to survive. Clear failures were excluded, and that generation of the chain was rerun with a new participant. These were recalls that contained the word requested by the hidden instructions, came from a participant who reported outside help on the honesty item, or were inserted rather than typed according to the typing log. The rules that needed a cutoff had fixed thresholds, set from the pilot data before collection began. A recall typed with fewer keystrokes than half its characters, or with any single jump of more than 20 characters, was inserted rather than typed. Borderline cases held the chain until I reviewed them. These were recalls under 10 words and under a quarter of the words in the text they were given, recalls that shared less than 15% of their four-letter-or-longer words with that text, and recalls from participants who failed the instructed-response item. For each, I only judged whether the recall was an attempt to recall the text. Leaving the page was logged. A participant who was away for more than 10 minutes was timed out, and that generation was rerun.
 
 ### Differences from Original Study
 
-The original sample was 40 students (mean age 21.4) who "participated voluntarily, were unpaid and had normal reading and writing ability," run in person "in groups of between one and five." My sample was adults living in the US (mean age 40.0, range 18 to 78), recruited through Prolific and participating alone and online for pay. The original's students were likely at the authors' UK universities, so the sample here also differs in country and is not limited to students. The number of chains was set by the power simulation. The original also balanced chains by gender, with five female and five male chains. I collected gender but did not balance or model it. Neither experiment found a gender effect (Exp 2: F(1, 8) = 0.08), so this difference should not affect the result.
+The original sample was 40 students (mean age 21.4) who "participated voluntarily, were unpaid and had normal reading and writing ability," run in person "in groups of between one and five." My sample was adults living in the US (mean age `r format_number(mean(ages), 1)`, range `r min(ages)` to `r max(ages)`), recruited through Prolific and participating alone and online for pay. The original's students were likely at the authors' UK universities, so the sample here also differs in country and is not limited to students. The number of chains was set by the power simulation. The original also balanced chains by gender, with five female and five male chains. I collected gender but did not balance or model it. Neither of the original's experiments found a gender effect, so this difference should not affect the result.
 
-The task itself moved from a paper booklet to a web application. In the booklet, rereading, copying, and outside help were ruled out physically. The added measures, including an instructions screen with a check that participants understood to read the text once, the minimum reading time, non-selectable text, paste blocking, typing logs, hidden AI instructions, and the honesty and instructed-response items, exist to rule out the same things online. Excluded generations were rerun, which the original never needed. Recalls were also passed on with spacing corrected automatically, which is the closest online equivalent to the original experimenter typing them up. The original does not say how order was counterbalanced, so the balanced Latin square is a new choice here.
+Instead of completing the experimental task in person on a paper booklet as in the original, my study takes place online via web application. In the booklet, rereading, copying, and outside help were ruled out physically. The added measures (see **Procedure**) exist to rule out the same things online. Excluded generations were rerun, which the original never needed. Recalls were also passed on with spacing corrected automatically, which is the closest online equivalent to the original experimenter typing them up. The original does not say how order was counterbalanced, so the balanced Latin square is my interpretation, backed by personal correspondence with Mesoudi (personal communication, November 13, 2026).
 
-The largest analytic difference is scoring. The original hand coded every recall, and a blind second coder coded three of the ten chains to check reliability. I scored with LLMs validated against hand coding of a third of the chains, and skipped the recall quantity measure (see Analysis Plan). My confirmatory test is also a single sign-flip test on the social versus nonsocial contrast, where the original used a mixed ANOVA with planned comparisons, and I report the original analysis alongside it.
+The largest analytic difference is scoring. The original hand coded every recall, and a blind second coder coded three of the ten chains to check reliability. I scored with LLMs validated against hand coding of a third of the chains, and skipped the recall quantity measure (see **Analysis Plan**). My confirmatory test is also a single sign-flip test on the social versus nonsocial contrast, where the original used a mixed ANOVA with planned comparisons, and I report the original analysis alongside it.
 
-Two of these differences could matter. Online participants may be less attentive, which would lower recall overall. Because every chain contributes both social and nonsocial scores, lower overall recall should lower both scores together, though it could also shrink the difference between them in absolute terms, or affect some materials more than others. The exploratory comparison of first-generation recall with the original's checks for this. Automated scoring also adds error, which would weaken the effect. This is why the power simulation includes the scoring error of a scorer that agrees with human coding at r = 0.90.
+Two of these differences could matter. Online participants may be less attentive, which would lower recall overall. Because every chain contributes both social and nonsocial scores, lower overall recall should lower both scores together, though it could also shrink the difference between them in absolute terms, or affect some materials more than others. I compared first-generation recall with the original's as an exploratory check of this. Automated scoring also adds error, which would weaken the effect. This is why the power simulation includes scoring error.
 
 ### Methods Addendum (Post Data Collection)
 
 #### Actual Sample
-Participants were US adults recruited on Prolific on November 17 and 18, 2026. Of 84 participants, 3 were excluded under the preregistered rules: 2 pasted their recall rather than typing it, and 1 did not complete the final questions. Another 1 left before finishing, and 1 timed out and retook the same generation (see Differences from pre-data collection methods plan). Each excluded or unfinished generation was rerun with a new participant before the chain continued, giving a final sample of 80 participants in 20 complete chains of 4 generations, as planned, against the original's 40 participants in 10 chains. Each of the 4 reading orders was assigned to 5 chains. Participants were 18 to 78 years old (M = 40.0, SD = 13.5); 41 identified as men, 37 as women, 1 as non-binary, and 1 preferred not to say. English was the native language of 71 and a fluent second language of 9. All counts are in the exclusions table under Sanity checks.
+
+Participants were US adults recruited on Prolific on November 17 and 18, 2026. Of 84 participants, `r sum(recall_outcomes$status == "excluded")` were excluded under the preregistered rules: `r sum(recall_outcomes$exclude_reason %in% "not_typed")` pasted their recall rather than typing it, and `r sum(recall_outcomes$exclude_reason %in% "no_final_questions")` did not complete the final questions. Another 1 left before finishing, and 1 timed out and retook the same generation (see **Differences from pre-data collection methods plan**). Each excluded or unfinished generation was rerun with a new participant before the chain continued, giving a final sample of `r nrow(recalls)` participants in `r nrow(complete_chains)` complete chains of 4 generations, as planned, against the original's 40 participants in 10 chains. Each of the 4 reading orders was assigned to `r unique(chains_per_order)` chains. Participants were `r min(ages)` to `r max(ages)` years old (M = `r format_number(mean(ages), 1)`, SD = `r format_number(sd(ages), 1)`); `r gender_counts[["Man"]]` identified as men, `r gender_counts[["Woman"]]` as women, `r gender_counts[["Non-binary"]]` as non-binary, and `r gender_counts[["Prefer not to say"]]` preferred not to say. English was the native language of `r english_counts[["native"]]` and a fluent second language of `r english_counts[["fluent"]]`. All counts are in the exclusions table under **Sanity checks**.
 
 #### Differences from pre-data collection methods plan
-Claude was chosen as the primary scorer before any main data were scored, because it agreed better with Mesoudi's own scores on the original recalls (r = 0.969, ICC lower bound = 0.904) than Gemma did (r = 0.951, ICC lower bound = 0.851). On the main study's hand-coded chains, Claude passed the correlation and ICC checks, but its mean chain gap was 0.518 propositions, above the preregistered limit of 0.5. The preregistered fallback condition was to hand code every recall, which was not feasible within the course timeline. Instead, Claude remained the primary scorer, and Gemma, which passed all three checks, is reported alongside it as a sensitivity check. The two scorers agreed on the direction and significance of the confirmatory result. Additionally, on the hand-coded chains, Claude's mean social minus nonsocial difference was close to the hand codes' (1.25 against 1.12), while Gemma's was lower (0.71). This means Claude's errors mostly canceled out across chains, while Gemma's mostly ran in one direction.
 
-In chain 13, the generation 3 participant timed out and came back a minute later. The application gave them the same slot, and their second attempt passed. This recall was kept, although the preregistration specified that reruns use a new participant, so this participant read the text twice.
+Claude was chosen as the primary scorer before any main data were scored, because it agreed better with Mesoudi's own scores on the original recalls (r = `r format_number(filter(scorer_choice, scorer == "Claude")$r, 3)`, ICC lower bound = `r format_number(filter(scorer_choice, scorer == "Claude")$icc_lower, 3)`) than Gemma did (r = `r format_number(filter(scorer_choice, scorer == "Gemma")$r, 3)`, ICC lower bound = `r format_number(filter(scorer_choice, scorer == "Gemma")$icc_lower, 3)`). No second coder was available, so the checks used the preregistered limits for that case. On the main study's hand-coded chains, Claude passed the correlation and ICC checks, but its mean chain gap was `r format_number(filter(validation_table, scorer == "Claude")$chain_gap, 3)` propositions, above the preregistered limit of 0.5. The preregistered fallback condition was to hand code every recall, which was not feasible within the course timeline. Instead, Claude remained the primary scorer, and Gemma, which passed all three checks, is reported alongside it as a sensitivity check. The two scorers agreed on the direction and significance of the confirmatory result. Additionally, on the hand-coded chains, Claude's mean social minus nonsocial difference was close to the hand codes' (`r format_number(filter(hand_coded_means, scorer == "Claude")$model)` against `r format_number(filter(hand_coded_means, scorer == "Claude")$hand)`), while Gemma's was lower (`r format_number(filter(hand_coded_means, scorer == "Gemma")$model)`). This indicates that Claude's errors were mostly noise, while Gemma's were mostly bias toward a smaller difference.
 
-In chain 11, the generation 1 participant typed a full recall, but their final questions were never saved. Because the instructed-response and outside-help checks had nothing to check, the recall was excluded and rerun. No preregistered rule covered missing data. The rule table counts this recall under failed instructed, because a missing answer reads as a fail.
+In chain 13, the generation 3 participant timed out and came back a minute later. The application gave them the same slot, and their second attempt passed. This recall was kept, although the preregistration specified that reruns use a new participant. As a result, this participant read the text twice.
+
+In chain 11, the generation 1 participant typed a full recall, but their final questions were never saved. Because there were no answers for the instructed-response and outside-help checks, the recall was excluded and rerun. No preregistered rule covered missing data. The rule table counts this recall as failing instructed_response due to having no answer to check.
 
 The reading time for the chain 6 generation 4 participant was not saved, so they are left out of the reading-pace check.
 
 Finally, the sign-flip p-value adds one to both the count of flips at least as large as the real mean and the total number of flips, following @le_jadhav_jolly and @phipson2010. This keeps a p-value from ever being exactly 0. No result crossed a significance threshold because of this change.
 
-
 ## Results
-
 
 ### Data preparation
 
-Each recall was stored exactly as typed, and the version passed to the next participant, with only spacing corrected, was stored separately. All scoring used the original. Because recalls that failed an exclusion check were removed and their generation rerun during collection, the data contain only accepted recalls, including borderline recalls that I reviewed and accepted before they were passed on. Each remaining recall was scored against the 56 propositions of the four original paragraphs, giving four scores per participant. About a third of the chains, chosen at random before scoring, were also hand coded for the validation checks in the Analysis Plan. The final data have one row per participant per paragraph, which records the chain, the generation, the material, the paragraph's position in the chain's original reading order, and the number of its propositions recalled correctly.
-	
-Responses are loaded from the study app's export, and because the pilot ran on the test chains, only test rows are kept for the pilot and only real rows for the study.
+Each recall was stored exactly as typed, and the version passed to the next participant, with only spacing corrected, was stored separately. All scoring used the recall as typed. Because recalls that failed an exclusion check were removed and their generation rerun during collection, the data contain only accepted recalls, including borderline recalls that I reviewed and accepted before they were passed on. Each remaining recall was scored against the 56 propositions of the four original paragraphs, giving four scores per participant. About a third of the chains, chosen at random before scoring, were also hand coded for the validation checks in the **Analysis Plan**.
+
+Each row of the data is one participant's recall of one paragraph. It records the chain, the participant's generation, which material the paragraph was, the paragraph's position in the chain's original reading order (1 to 4), and the score. The score is the number of the paragraph's 14 original propositions the participant recalled correctly, scored against the original (F0) paragraph at every generation, as in @mesoudi2006. Each participant contributes four rows, so 20 chains of four generations give 320 rows.
+
+| chain | generation | material | position | score |
+|-------|------------|----------|----------|-------|
+| 3     | 2          | social   | 3        | 9     |
+
+Responses are loaded from the study app's export, and because the pilot ran on the test chains, only test rows are kept for the pilot and only main study rows for the main study.
 
 ```{r import-data}
 ```
 
 #### Sanity checks
 
+The exclusion rules were run again on the saved data, to check each decision the application made during collection. The rules caught `r sum(rule_results$not_typed)` recalls as not typed, held `r sum(rule_results$near_empty)` as near empty, and caught `r sum(rule_results$instructed_response)` under instructed_response because its final questions were never saved.
+
 ```{r exclusion-rules}
 #| eval: !expr has_data
 ```
+
+Of `r nrow(recall_outcomes)` recalls, `r sum(recall_outcomes$outcome == "passed")` passed directly and `r sum(str_starts(recall_outcomes$outcome, "passed after review"))` passed after review. The `r sum(recall_outcomes$status == "excluded")` excluded recalls and the `r sum(recall_outcomes$status == "abandoned")` whose participant left or timed out were each rerun with a new participant.
 
 ```{r exclusions}
 #| eval: !expr has_data
 ```
 
-```{r reading-times}
+Participants spent a median of `r round(writing_times$median)` seconds writing their recall, from `r round(writing_times$min)` seconds to `r format_number(writing_times$max / 60, 1)` minutes.
+
+```{r writing-times}
 #| eval: !expr has_data
 ```
+
+As expected in a transmission chain, recalls got shorter with each generation. Recall length started with `r round(filter(mean_words, generation == 0)$words)` words in the original paragraphs, decreased to an average of `r round(filter(mean_words, generation == 1)$words)` words at the first generation, and further to `r round(filter(mean_words, generation == 4)$words)` at the fourth.
 
 ```{r words-per-generation}
 #| eval: !expr has_data
-#| fig-cap: "Recall length in words at each generation. Bars show the mean with one standard error, and each point is one recall. Generation 0 is the original paragraphs (237 words)."
+#| fig-cap: "Recall length in words at each generation. Bars show the mean with one standard error. Each point is one recall. Generation 0 is the original paragraphs."
 ```
+
+Because the read screen held each participant for the time a 400 words per minute reader would need, no reading speed could exceed that limit. The median speed was `r round(median(reading_speeds$wpm))` words per minute, below the average adult rate of `r typical_rate`, and only `r sum(reading_speeds$wpm > typical_range[2])` of `r nrow(reading_speeds)` participants read faster than `r typical_range[2]`.
 
 ```{r reading-pace}
 #| eval: !expr has_data
-#| fig-cap: "Each participant's reading speed on the read screen. The dashed line is the fastest the screen allows, and the solid line and band are the average adult rate and where most adults read [@brysbaert2019]."
+#| fig-cap: "Each participant's reading speed on the read screen. The dashed line is the read screen limit. The solid line and band are the average adult rate and where most adults read [@brysbaert2019]."
 ```
+
+All `r nrow(complete_chains)` chains finished with four accepted generations, so every chain is analyzed.
 
 ```{r complete-chains}
 #| eval: !expr has_data
 ```
 
+The age, gender, and English fluency in **Actual Sample** are counted from the accepted participants' final questions.
+
+```{r demographics}
+#| eval: !expr has_data
+```
+
+Two checks stop the render if the prepared data are wrong: every chain must have exactly generations 1 to 4, and every generation must have read exactly what the generation before it passed on. Both checks passed.
+
 ```{r asserts}
 #| eval: !expr has_data
 #| results: hide
 ```
+
+The hand codes are read from the coding sheet, and each hand-coded paragraph is scored as the number of its 14 propositions marked present.
 
 ```{r hand-codes}
 #| eval: !expr has_codes
@@ -278,13 +294,13 @@ Responses are loaded from the study app's export, and because the pilot ran on t
 
 @mesoudi2006 conclude that "human cultural transmission is biased toward information concerning social interactions over equivalent nonsocial information." This is the main inference of the paper. The original tested it in two steps. First, an overall ANOVA asked whether the four materials differed at all in how much of them survived, F(3, 24) = 12.99. This test does not say which materials did better, so it would have been just as significant if the physical paragraph had survived best. Second, four pairwise comparisons, each pairing a social paragraph with a nonsocial one, showed the direction of the difference. Neither step alone tests the claim.
 
-I tested the claim in one step (H1), with the sign-flip test on each chain's social minus nonsocial difference. It assumes only that, with no effect, each chain's difference is symmetric around zero, so it does not depend on normality, which 20 chains are too few to check. As a single comparison, it needs no sphericity or multiple-comparison correction. The original's $\alpha$ of 0.01 was 0.05 split across five comparisons.
+I tested the claim in one step (**H1**), with the sign-flip test on each chain's social minus nonsocial difference. The test's main assumption is that, if social and nonsocial information survive equally well, each chain's difference is as likely to be negative as positive. The test does not require the differences to have a normal distribution, which 20 chains are too few to check. Because it is a single test, it also does not need the sphericity correction of ANOVA or the multiple-comparison correction of pairwise tests, which the original's tests needed.
 
-I also report the original ANOVA and pairwise comparisons (H2 and H3), and plot correct recall by generation and material next to the original's Figure 4.
+I also report the original ANOVA and pairwise comparisons (**H2** and **H3**), and plot correct recall by generation and material next to the original's Figure 4.
 
-#### Confirmatory test
+#### Confirmatory test (H1)
 
-The planned test on the 20 complete chains, scored by the frozen Claude scorer, with the frozen Gemma scorer as a sensitivity check.
+The planned test was run on the 20 complete chains, scored by the frozen Claude scorer, with the frozen Gemma scorer as a sensitivity check.
 
 ```{r load-scores}
 #| eval: !expr has_scores
@@ -294,13 +310,32 @@ The planned test on the 20 complete chains, scored by the frozen Claude scorer, 
 #| eval: !expr has_scores
 ```
 
+```{r social-vs-nonsocial}
+#| eval: !expr has_scores
+#| fig-cap: "Propositions recalled per social paragraph (gossip and everyday social) and per nonsocial paragraph (individual and physical) at each generation, in the original (Mesoudi et al., 2006) and in this replication. Error bars show one standard error across chains."
+#| fig-width: 7
+#| fig-height: 3.5
+```
+
+**H1** replicated. On average, each chain recalled `r format_number(mean(h1_differences$Replication))` more propositions from the social materials than from the nonsocial materials, 95% CI `r format_interval(intervals$Replication)`, with `r sum(h1_differences$Replication > 0)` of `r length(h1_differences$Replication)` chains positive (`r format_p_text(p_values[["Replication"]])`). This is about three quarters of the original's `r format_number(mean(h1_differences$Original))` `r format_interval(intervals$Original)`, close to the 75% the sample size was planned around, and each study's estimate falls inside the other's 95% interval. The Gemma scorer gave a smaller difference of `r format_number(mean(h1_differences[["Replication (Gemma)"]]))` `r format_interval(intervals[["Replication (Gemma)"]])`, with `r sum(h1_differences[["Replication (Gemma)"]] > 0)` of `r length(h1_differences[["Replication (Gemma)"]])` chains positive (`r format_p_text(p_values[["Replication (Gemma)"]])`).
+
+#### Secondary analyses (H2, H3, original ANOVA)
+
 ```{r pairwise-tests}
 #| eval: !expr has_scores
 ```
 
+**H2** replicated in part. At the original's corrected $\alpha$ of 0.01, gossip survived better than individual material (`r format_number(mean(replication_pairs$gossip_vs_individual))`, 99% CI `r format_interval(replication_ci$gossip_vs_individual)`, `r format_p_text(replication_p[["gossip_vs_individual"]])`) and physical material (`r format_number(mean(replication_pairs$gossip_vs_physical))` `r format_interval(replication_ci$gossip_vs_physical)`, `r format_p_text(replication_p[["gossip_vs_physical"]])`). Everyday social material did not reach 0.01 against either nonsocial material, and the same test on the original's data gives the same result. This was expected from the power analysis, since at 75% of the original effect these two pairs had only about `r round(social_pairs_at_20, 2)` power. Against individual material, the replication's interval `r format_interval(replication_ci$social_vs_individual)` includes both zero and the original's `r format_number(mean(mesoudi_pairs$social_vs_individual))`, so that pair is inconclusive. In all four pairs, each study's estimate falls inside the other's 99% interval.
+
+**H3** was suggestive. Gossip survived `r format_number(mean(replication_pairs$gossip_vs_social))` propositions better than everyday social material, 99% CI `r format_interval(replication_ci$gossip_vs_social)`, `r format_p_text(replication_p[["gossip_vs_social"]])`, against the original's `r format_number(mean(mesoudi_pairs$gossip_vs_social))` `r format_interval(mesoudi_ci$gossip_vs_social)`, `r format_p_text(mesoudi_p[["gossip_vs_social"]])`. Each study's estimate falls inside the other's 99% interval. Both studies trend toward gossip and the intervals overlap almost completely, but neither passes 0.01.
+
 ```{r material-by-generation-anova}
 #| eval: !expr has_scores
 #| message: false
+```
+
+```{r multilevel-model}
+#| eval: !expr has_scores
 ```
 
 ```{r recall-by-gn}
@@ -310,33 +345,32 @@ The planned test on the 20 complete chains, scored by the frozen Claude scorer, 
 #| fig-height: 3.5
 ```
 
-```{r social-vs-nonsocial}
-#| eval: !expr has_scores
-#| fig-cap: "Propositions recalled per social paragraph (gossip and everyday social) and per nonsocial paragraph (individual and physical) at each generation, in the original (Mesoudi et al., 2006) and in this replication. The gap between the lines is what the planned test measures. Error bars show one standard error across chains."
-#| fig-width: 7
-#| fig-height: 3.5
-```
-
-H1 replicated. On average, each chain recalled 2.09 more propositions from the social materials than from the nonsocial materials, 95% CI [1.09, 2.95], with 18 of 20 chains positive (p < 0.001). This is about three quarters of the original's 2.85 [2.06, 3.76], close to the 75% the sample size was planned around. The Gemma scorer gave a smaller difference of 1.56 [0.68, 2.34], with 17 of 20 chains positive (p = 0.003).
-
-H2 replicated in part. At the original's corrected $\alpha$ of 0.01, gossip survived better than individual material (2.70, 99% CI [0.54, 4.22], p = 0.004) and physical material (3.14 [1.96, 4.48], p < 0.001). Everyday social material reached 0.01 against neither, and the same test on the original's data gives the same result. The power analysis expected this, since at 75% of the original effect these two pairs had only about `r round(social_pairs_at_20, 2)` power. Against individual material, the replication's interval [-0.95, 2.81] includes both zero and the original's 2.12, so that pair is inconclusive.
-
-H3 was suggestive. Gossip survived 1.66 propositions better than everyday social material, 99% CI [0.02, 3.16], p = 0.019, against the original's 1.23 [-0.82, 3.05], p = 0.162. Both studies trend toward gossip and the intervals overlap almost completely, but neither passes 0.01.
-
-The original's ANOVA gives the same picture. Material affected recall in both the original and the replication, recall dropped sharply across generations in both, and in neither did that drop depend on material. Recall was lower overall than in the original, but the four materials kept the same order: gossip, then everyday social, then individual, then physical. The material effect was smaller here (partial $\eta^2$ = 0.34 [0.13, 0.49] against the original's 0.57 [0.27, 0.72]).
+The original's ANOVA suggests similarly. In both the original and the replication, material affected recall and recall dropped sharply across generations. Neither study found that the drop differed by material. Recall was lower overall than in the original, but the four materials kept the same order: gossip, then everyday social, then individual, then physical. The material effect was smaller (partial $\eta^2$ = `r format_number(filter(anova_table, Study == "Replication", Effect == "Material")$eta)` `r filter(anova_table, Study == "Replication", Effect == "Material")$eta_ci` against the original's `r format_number(filter(anova_table, Study == "Original", Effect == "Material")$eta)` `r filter(anova_table, Study == "Original", Effect == "Material")$eta_ci`). The original's multilevel model gave the same result. In both studies, the model fit the data better with material than without it (original $\chi^2$(3) = `r format_number(filter(multilevel_table, Study == "Original")$chi_sq, 1)`, replication $\chi^2$(3) = `r format_number(filter(multilevel_table, Study == "Replication")$chi_sq, 1)`, both p \< 0.001), and in both, everyday social recall was lower than gossip (original `r format_number(filter(multilevel_table, Study == "Original")$social_minus_gossip)` propositions `r filter(multilevel_table, Study == "Original")$social_ci`, replication `r format_number(filter(multilevel_table, Study == "Replication")$social_minus_gossip)` `r filter(multilevel_table, Study == "Replication")$social_ci`).
 
 #### Scorer validation
+
+Claude was chosen as the primary scorer because its scores on the original's recalls agreed better with Mesoudi's than Gemma's did.
+
+```{r scorer-choice}
+#| eval: !expr has_scores
+```
+
+Against the hand-coded third of the chains, both models passed the correlation and ICC limits. Claude's mean chain gap of `r format_number(filter(validation_table, scorer == "Claude")$chain_gap, 3)` propositions was just above the limit of `r max_chain_gap`, and Gemma's `r format_number(filter(validation_table, scorer == "Gemma")$chain_gap, 3)` was below it (see **Differences from pre-data collection methods plan**).
 
 ```{r scorer-validation-table}
 #| eval: !expr has_scores && has_codes
 ```
 
+The two models' social minus nonsocial differences for each chain correlated at r = `r format_number(cor(claude_vs_gemma$Claude, claude_vs_gemma$Gemma))`. Gemma's difference was lower than Claude's in `r sum(claude_vs_gemma$Gemma < claude_vs_gemma$Claude)` of the `r nrow(claude_vs_gemma)` chains.
+
 ```{r social-minus-nonsocial-by-scorer}
-#| eval: !expr has_scores && file.exists(gemma_path)
+#| eval: !expr has_scores && file.exists(gemma_scores_path)
 #| fig-cap: "Each chain's propositions recalled, social minus nonsocial, from the Claude and Gemma scorers. Points on the dashed line are chains the two scorers agree on exactly."
 #| fig-width: 6
 #| fig-height: 3.5
 ```
+
+Each hand-coded paragraph's score from the hand codes is plotted against each model's score.
 
 ```{r scorer-validation}
 #| eval: !expr has_scores && has_codes
@@ -345,9 +379,15 @@ The original's ANOVA gives the same picture. Material affected recall in both th
 #| fig-height: 3.5
 ```
 
+One proposition at a time, Claude's three runs gave the same answer `r round(100 * claude_runs_agree)`% of the time, and both models agreed with the hand codes about `r round(100 * mean(proposition_table$agreement))`% of the time (Cohen's kappa of `r format_number(filter(proposition_table, model == "Claude")$kappa)` for Claude and `r format_number(filter(proposition_table, model == "Gemma")$kappa)` for Gemma).
+
+```{r proposition-agreement}
+#| eval: !expr has_scores && has_codes && !pilot
+```
+
 ### Exploratory analyses
 
-I ran two exploratory analyses. First, I tested whether a paragraph's position in the original reading order affects how much of it survives, which the balanced Latin square separates from material. Second, I compared first-generation recall in each material with the original's, to see how recall in an online sample compares with the in-person original.
+I ran two exploratory analyses. First, I tested whether a paragraph's position in the original reading order affects how much of it survives. Second, I compared first generation recall in each material with the original's, to see how recall in an online sample compares with the in-person original.
 
 ```{r recall-by-reading-pos}
 #| eval: !expr has_scores
@@ -357,7 +397,7 @@ I ran two exploratory analyses. First, I tested whether a paragraph's position i
 #| fig-height: 3.5
 ```
 
-Recall dropped a little from the first position to the last, from 3.14 to 2.02 propositions, but position had no reliable effect. This means the material effect is not an order effect.
+Recall dropped slightly from the first position to the last, from `r format_number(filter(position_averages, position == 1)$score)` to `r format_number(filter(position_averages, position == 4)$score)` propositions, but position had no reliable effect. Because the Latin square put every material in every position equally often, the material effect is not an order effect.
 
 ```{r g1-recall}
 #| eval: !expr has_scores
@@ -366,21 +406,29 @@ Recall dropped a little from the first position to the last, from 3.14 to 2.02 p
 #| fig-height: 3.5
 ```
 
-First-generation participants recalled 5.26 propositions per paragraph, against the original's 6.12. Gossip was recalled about as well as in the original (7.55 against 7.80), and the other three materials were each about 1 proposition lower.
+First generation participants recalled `r format_number(filter(g1_overall, study == "Replication")$mean)` propositions per paragraph, against the original's `r format_number(filter(g1_overall, study == "Original")$mean)`. Gossip was recalled about as well as in the original (`r format_number(filter(g1_means, study == "Replication", material == "Gossip")$mean)` against `r format_number(filter(g1_means, study == "Original", material == "Gossip")$mean)`), and the other three materials were each about 1 proposition lower.
 
 ## Discussion
 
 ### Summary of Replication Attempt
 
-H1 replicated: social information survived transmission better than nonsocial information, at about three quarters of the original's effect, with both scorers. H2 replicated in part: gossip beat both nonsocial materials, and everyday social reached the corrected threshold against neither, in either study. H3 stays suggestive, with both studies trending toward gossip.
+**H1** replicated: social information survived transmission better than nonsocial information, at about three quarters of the original's effect, with both scorers. **H2** partially replicated: gossip was recalled better than both nonsocial materials, but everyday social was not significantly better than either nonsocial materials, in this study or on the original's data. **H3** was suggestive, with both studies trending toward gossip.
 
 ### Commentary
 
-Recall was lower overall than in the original, starting at the first generation. Everyday social dropped the most, down to about the level of the nonsocial paragraphs by the fourth generation, while gossip at the first generation held up about as well as in the original. The samples differ in ways that could explain this: the original's participants were students tested in person (mean age 21.4), and mine were online adults (mean age 40.0), who may attend less to less engaging material. Lower recall shrinks every difference in absolute terms, which may be why the effect came in smaller than the original's.
+Recall was lower overall than in the original, starting at the first generation. Everyday social dropped the most, down to about the level of the nonsocial paragraphs by the fourth generation. In contrast, gossip at the first generation was recalled about as well as in the original. The samples differ in ways that could explain this: the original's participants were students tested in person (mean age 21.4), and mine were online adults (mean age `r format_number(mean(ages), 1)`), who may attend less to less engaging material. Lower recall shrinks every difference in absolute terms, which may be why the effect was smaller than the original's.
 
-Gossip trended above everyday social in both studies, and Mesoudi's own multilevel reanalysis of the original data found the same for correct recall. If the difference holds up with more chains, the scandalous content of gossip may matter in addition to the presence of people interacting.
+In both studies, gossip trended above everyday social in the pairwise comparison and was recalled better in Mesoudi's multilevel model. If this difference replicates with more chains, the scandalous content of gossip may matter in addition to the presence of people interacting.
 
-The largest difference from the original, scoring with LLMs, is unlikely to explain the result. Both scorers found the effect, and both agreed closely with the hand-coded third of the chains.
+The largest difference from the original, scoring with LLMs, is unlikely to explain the result. Both scorers found the effect, and both closely agreed with the hand coded scores, apart from Claude's mean chain gap (`r format_number(filter(validation_table, scorer == "Claude")$chain_gap, 3)` against the limit of `r max_chain_gap`).
+
+The original counts individual actions as nonsocial, because it defines social information as interactions between people. Its individual paragraph is "a chain consisting of interactions between a single character and the inanimate world." However, a character acting on the world is still information about a person: what they do and why. As in the original, the individual paragraph was recalled almost as poorly as the physical one, which fits the original's account that interactions between people are what survive. Still, sorting content by topic places a person acting alone in the same category as the physical environment. If individual actions count as social information, the information people pass on may be organized less by topic and more by how its parts relate to one another.
+
+One account of how people hold these relations is the cognitive map, which people use to navigate places and tasks, and which the brain also builds for other people from watching them interact [@kwon2026]. These maps may depend on goals; *what* a speaker passes on may depend on *why* they are passing it on. In this study, every participant had the same goal, to be as accurate as possible, and none of them knew their recall would be read by the next generation. Perhaps a more informative next step would ask whether these maps survive transmission, and how different goals change which parts of them persist.
+
+### AI Usage Disclaimer
+
+During the revision process of this report, I first entered values by hand and then used Claude Code to create inline R code that directly takes values from the analysis output, and R helper functions that consistently format those values (decimals, p-values, and CIs). All inline numbers were checked. Claude Code also helped me write parts of the analysis pipeline, which I have double checked and streamlined to make it more user-friendly.
 
 ## References
 

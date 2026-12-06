@@ -16,7 +16,7 @@ responses <- if (file.exists(responses_path)) {
 # with no data file yet, the data chunks below are skipped
 has_data <- nrow(responses) > 0
 
-# the pilot's test rows or the main study's real rows, by the `pilot` switch
+# the pilot's test rows or the main study rows, by the `pilot` switch
 # at the top of the report
 if (has_data) responses <- filter(responses, test == pilot)
 
@@ -32,11 +32,11 @@ has_codes <- file.exists(coded_path)
 # the frozen scorers' scores, one row per recall and paragraph, from
 # new_code/scoring/score.py: Claude, the primary, and Gemma, the sensitivity
 # check
-scores_path <- here::here(
+claude_scores_path <- here::here(
   "data", paste0("llm_scores_", which_data, "_claude-anon.csv"))
-gemma_path <- here::here(
+gemma_scores_path <- here::here(
   "data", paste0("llm_scores_", which_data, "_gemma-anon.csv"))
-has_scores <- has_data && file.exists(scores_path)
+has_scores <- has_data && file.exists(claude_scores_path)
 
 ## ---- exclusion-rules ----
 # The preregistered exclusion rules. The app applied them as each recall
@@ -49,6 +49,9 @@ min_word_share <- 0.25      #   and under a quarter of the words it read
 min_overlap <- 0.15         # off topic: under 15% of its long words are in
                             #   what it read
 
+# words = runs of non-spaces, as the app counts them
+count_words <- function(text) str_count(text, "\\S+")
+
 # a text's 4+ letter words, which skips "the", "and", "was"
 long_words <- function(text) {
   unique(str_extract_all(tolower(text), "[a-z]{4,}")[[1]])
@@ -58,7 +61,7 @@ long_words <- function(text) {
 rule_names <- c("canary", "not_typed", "outside_help",
                 "near_empty", "off_topic", "instructed_response")
 
-rules <- responses |>
+rule_results <- responses |>
   filter(status %in% c("passed", "excluded")) |>
   mutate(
     # clear fails: excluded, and the generation runs again
@@ -67,9 +70,8 @@ rules <- responses |>
       keystrokes < min_typed_share * nchar(recall_raw),
     outside_help = outside_help %in% "Yes",
     # borderline: held until the recall is read
-    near_empty = str_count(recall_raw, "\\S+") < min_words &
-      str_count(recall_raw, "\\S+") <
-        min_word_share * str_count(input_text, "\\S+"),
+    near_empty = count_words(recall_raw) < min_words &
+      count_words(recall_raw) < min_word_share * count_words(input_text),
     # a recall with no long words has nothing to compare: not off topic
     off_topic = coalesce(map2_dbl(recall_raw, input_text, \(recall, read)
       mean(long_words(recall) %in% long_words(read))) < min_overlap, FALSE),
@@ -77,7 +79,7 @@ rules <- responses |>
   )
 
 # how many recalls each rule caught
-rules |>
+rule_results |>
   summarize(across(all_of(rule_names), sum)) |>
   pivot_longer(everything(), names_to = "rule", values_to = "recalls") |>
   knitr::kable(
@@ -89,7 +91,7 @@ rules |>
       "instructed response held it for review."))
 
 # every recall a rule caught, with what the app decided, only if any were
-caught <- rules |>
+caught <- rule_results |>
   pivot_longer(all_of(rule_names),
                names_to = "rule", values_to = "caught") |>
   filter(caught) |>
@@ -109,7 +111,7 @@ if (nrow(caught) > 0) {
 # submit, outside_help after the final questions, and review for a held
 # recall (near_empty, off_topic, instructed_response) excluded after
 # reading it
-responses |>
+recall_outcomes <- responses |>
   # someone who arrived with no open slot never saw the task, so they aren't
   # counted as a participant
   filter(status != "no_slot") |>
@@ -119,7 +121,9 @@ responses |>
       paste("passed after review:", str_replace_all(flags, ";", ", ")),
     status == "abandoned" ~ "left or timed out",
     .default = status
-  )) |>
+  ))
+
+recall_outcomes |>
   count(outcome, name = "recalls") |>
   knitr::kable(
     format = "latex", booktabs = TRUE, centering = FALSE,
@@ -135,15 +139,24 @@ recalls <- filter(responses, status == "passed")
 # only chains with all four generations accepted are analyzed. The app
 # allows one accepted recall per chain and generation, so four rows
 # means all four
-complete <- count(recalls, chain) |> filter(n == 4)
-recalls <- filter(recalls, chain %in% complete$chain)
+complete_chains <- count(recalls, chain) |> filter(n == 4)
+recalls <- filter(recalls, chain %in% complete_chains$chain)
+
+## ---- demographics ----
+# who took part, from the accepted participants' final questions
+ages <- recalls$age
+gender_counts <- table(recalls$gender)
+english_counts <- table(recalls$english_fluency)
+# chains that read each of the four orders
+chains_per_order <- table(distinct(recalls, chain, order)$order)
 
 ## ---- asserts ----
 # rules the prepared data must follow. If one breaks, the render stops
-generations <- recalls |>
+chain_generations <- recalls |>
   group_by(chain) |>
-  summarize(gens = paste(sort(generation), collapse = ""), .groups = "drop")
-assertthat::assert_that(all(generations$gens == "1234"),
+  summarize(generations = paste(sort(generation), collapse = ""),
+            .groups = "drop")
+assertthat::assert_that(all(chain_generations$generations == "1234"),
   msg = "a complete chain doesn't have exactly generations 1 to 4")
 
 # each recall next to the one its chain passed on just before it

@@ -1,36 +1,40 @@
 # Sanity checks for the Mesoudi, Whiten, and Dunbar (2006) Experiment 2
-# replication: how long people spent writing, whether recalls shrink down
-# the chain, and whether people actually read. The report runs this code
-# each time it renders using the "## ---- label ----" markers, after
-# data_prep.R's exclusions.
+# replication. The report runs this code each time it renders, piece by
+# piece, using the "## ---- label ----" markers.
 
-## ---- reading-times ----
+## ---- writing-times ----
 # seconds each accepted participant spent writing their recall: the
 # median, the fastest and the slowest. Reading time is in the reading speed
 # plot below
-recalls |>
+writing_times <- recalls |>
   summarize(median = median(recall_ms) / 1000,
             min = min(recall_ms) / 1000,
-            max = max(recall_ms) / 1000) |>
+            max = max(recall_ms) / 1000)
+
+writing_times |>
   knitr::kable(
     format = "latex", booktabs = TRUE, centering = FALSE, digits = 1,
+    col.names = c("Median", "Min", "Max"),
     caption = "Seconds each participant spent writing their recall.")
 
 ## ---- words-per-generation ----
 # recall length in words at each generation, to check that the chains shrink
-# the story: a bar for each generation's mean with its standard error, and a
-# point for each recall.
-# The originals are generation 0
+# the story. Generation 0 is the originals
 recall_lengths <- recalls |>
-  mutate(words = str_count(recall_raw, "\\S+")) |>
+  mutate(words = count_words(recall_raw)) |>
   select(chain, generation, words)
 
-originals <- recalls |>
+original_lengths <- recalls |>
   filter(generation == 1) |>
-  mutate(generation = 0, words = str_count(input_text, "\\S+")) |>
+  mutate(generation = 0, words = count_words(input_text)) |>
   select(chain, generation, words)
 
-chain_lengths <- bind_rows(originals, recall_lengths)
+chain_lengths <- bind_rows(original_lengths, recall_lengths)
+
+# the mean length at each generation, for the text
+mean_words <- chain_lengths |>
+  group_by(generation) |>
+  summarize(words = mean(words))
 
 # one shade of blue per chain, from light to dark, however many chains
 n_chains <- n_distinct(chain_lengths$chain)
@@ -51,40 +55,41 @@ ggplot(chain_lengths, aes(x = generation, y = words)) +
 
 ## ---- reading-pace ----
 # each person's reading speed, to check that people actually read. The
-# dashed line is the read screen's minimum time, and the band and solid line
-# are where most adults and the average adult read (Brysbaert, 2019)
-reading <- recalls |>
+# dashed line is the read screen limit, and the band and solid line are
+# where most adults and the average adult read (Brysbaert, 2019)
+read_screen_limit <- 400       # the fastest the read screen allows
+typical_rate <- 238            # average adult silent reading
+typical_range <- c(175, 300)   # where most adults fall
+
+reading_speeds <- recalls |>
   # a read_ms of 0 means the read screen's data never got saved (one
   # participant), not that they read instantly, so their speed is unknown
   filter(read_ms > 0) |>
-  mutate(words_read = str_count(input_text, "\\S+"),
+  mutate(words_read = count_words(input_text),
          wpm = words_read / (read_ms / 60000)) |>
   select(chain, generation, words_read, wpm)
 
-app_floor <- 400                  # the fastest the read screen allows
-typical_rate <- 238               # average adult silent reading
-typical_range <- c(175, 300)      # where most adults fall
-
-# the reference lines and band, as tables so they get a key
-rates <- tibble(rate = c(typical_rate, app_floor),
-                line = c("Typical (238 wpm)", "App floor (400 wpm)"))
+# the reference lines and band, as tables so they get a legend
+reference_lines <- tibble(rate = c(typical_rate, read_screen_limit),
+                          line = c("Typical (238 wpm)",
+                                   "Read screen limit (400 wpm)"))
 band <- tibble(ymin = typical_range[1], ymax = typical_range[2],
-               what = "Most adults\n(175-300 wpm)")
+               label = "Most adults\n(175-300 wpm)")
 
-ggplot(reading, aes(x = generation, y = wpm)) +
+ggplot(reading_speeds, aes(x = generation, y = wpm)) +
   geom_rect(data = band,
             aes(xmin = -Inf, xmax = Inf, ymin = ymin, ymax = ymax,
-                fill = what),
+                fill = label),
             inherit.aes = FALSE) +
-  geom_hline(data = rates, aes(yintercept = rate, linetype = line),
-             color = "grey50") +
+  geom_hline(data = reference_lines,
+             aes(yintercept = rate, linetype = line), color = "grey50") +
   # a fixed seed so the dots land in the same place every render
   geom_point(position = position_jitter(width = 0.1, height = 0, seed = 1),
              color = "#2A7CBE") +
   scale_fill_manual(values = "#E1EFF8", name = NULL) +
   scale_linetype_manual(values = c("dashed", "solid"), name = NULL) +
   labs(x = "Generation", y = "Reading speed (wpm)") +
-  # the line key and the band key stacked with no gap, as one key
+  # the line legend and the band legend stacked with no gap, as one legend
   guides(linetype = guide_legend(order = 1),
          fill = guide_legend(order = 2)) +
   theme(legend.spacing.y = unit(0, "pt"),

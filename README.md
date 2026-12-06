@@ -81,6 +81,8 @@ The other files link recalls to hand codes and scores, each once for the pilot (
 - `coding_key_*-anon.csv`: each hand-coded recall's code (R01, R02, ...) with its chain and generation. The pilot hand coded every recall, the main study a random third of the chains
 - `coded_*-anon.xlsx`: hand codes. The `rubric` tab lists the propositions; each other tab is one coder, one row per recall, 1 if a proposition is present
 - `llm_scores_*_claude-anon.csv` and `llm_scores_study_gemma-anon.csv`: each frozen scorer's score for each recall and paragraph (`material`), out of 14. Main-study recalls are named by chain and generation, e.g. C03G2
+- `llm_runs_study_claude-anon.csv` and `llm_runs_study_gemma-anon.csv`: each frozen scorer's answer (`present`, TRUE or FALSE) for each proposition in each run of each main-study recall. Claude ran three times per recall and Gemma once
+- `llm_runs_mesoudi_claude-anon.csv` and `llm_runs_mesoudi_gemma-anon.csv`: the same, for the original's 40 recalls, which chose the primary scorer. Only the answers are included, not Mesoudi's recall text
 
 ## Rerunning the analysis
 
