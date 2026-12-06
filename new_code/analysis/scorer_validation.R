@@ -1,5 +1,5 @@
 # How the primary scorer was chosen, and the preregistered checks of the two
-# LLM scorers against the hand-coded third of the chains. The report runs
+# LLM scorers against the hand coded third of the chains. The report runs
 # this code each time it renders using the "## ---- label ----" markers,
 # after load_scores.R has read the scores.
 
@@ -55,7 +55,7 @@ scorer_choice |>
       "recalls, before any main data were scored."))
 
 ## ---- scorer-validation-table ----
-# each hand-coded paragraph's score from the hand codes and from each model
+# each hand coded paragraph's score from the hand codes and from each model
 hand_vs_model <- imap(scores_by_model, \(scores, scorer)
   inner_join(hand_scores, scores, by = c("chain", "generation", "material"),
              suffix = c("_hand", "_model")) |>
@@ -67,22 +67,22 @@ hand_vs_model <- imap(scores_by_model, \(scores, scorer)
 min_r <- 0.90
 # and the ICC's lower 95% bound must reach this
 min_icc_lower <- 0.75
-# a hand-coded chain's difference can be off by this much
+# a hand coded chain's difference can be off by this much
 max_chain_gap <- 0.5
 
-# how far each hand-coded chain's social minus nonsocial difference moves
+# how far each hand coded chain's social minus nonsocial difference moves
 # when the model scores it instead of the hand codes
 mean_chain_gap <- function(scores) {
   by_hand <- chain_differences(
     select(scores, chain, material, score = score_hand))
   by_model <- chain_differences(
     select(scores, chain, material, score = score_model))
-  # the hand-coded difference for each of the model's chains, in its order
+  # the hand coded difference for each of the model's chains, in its order
   hand_matched <- by_hand$difference[match(by_model$chain, by_hand$chain)]
   mean(abs(by_model$difference - hand_matched))
 }
 
-# the mean social minus nonsocial difference of the hand-coded chains, from
+# the mean social minus nonsocial difference of the hand coded chains, from
 # one column of scores
 mean_difference <- function(scores, column) {
   scores |>
@@ -113,10 +113,10 @@ validation_table |>
                   "ICC lower bound (at least 0.75)",
                   "Mean chain gap (at most 0.5)", "Passes"),
     caption = paste(
-      "Each scorer against the hand-coded third of the chains, with the",
+      "Each scorer against the hand coded third of the chains, with the",
       "preregistered limits for when no second human coder is available."))
 
-# the hand-coded chains' mean social minus nonsocial difference, by hand
+# the hand coded chains' mean social minus nonsocial difference, by hand
 # and by each model
 hand_coded_means <- hand_vs_model |>
   group_by(scorer) |>
@@ -149,7 +149,7 @@ ggplot(hand_vs_model, aes(x = score_hand, y = score_model)) +
                                         seed = 1)) +
   facet_wrap(~scorer) +
   coord_equal() +
-  labs(x = "Hand-coded score", y = "Model score")
+  labs(x = "Hand coded score", y = "Model score")
 
 ## ---- proposition-agreement ----
 # the preregistered checks one proposition at a time: how often Claude's
@@ -202,7 +202,7 @@ proposition_table |>
     col.names = c("Model", "Runs agree with each other",
                   "Agreement with hand codes", "Cohen's kappa"),
     caption = paste(
-      "Each model one proposition at a time, on the hand-coded third of",
+      "Each model one proposition at a time, on the hand coded third of",
       "the chains: how often Claude's three runs gave the same answer, how",
       "often each model's answer matched the hand codes, and Cohen's",
       "kappa."))
