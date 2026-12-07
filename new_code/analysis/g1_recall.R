@@ -21,4 +21,6 @@ ggplot(g1_means, aes(x = material, y = mean, fill = study)) +
   geom_linerange(aes(ymin = mean - se, ymax = mean + se), linewidth = 1,
                  color = "grey25", position = position_dodge(width = 0.7)) +
   scale_fill_manual(values = c("grey70", "#C3DDF0"), name = NULL) +
+  # Everyday social on two lines so the labels don't run together
+  scale_x_discrete(labels = \(x) str_wrap(x, 10)) +
   labs(x = NULL, y = "Propositions recalled\nat generation 1")

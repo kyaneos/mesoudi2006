@@ -85,7 +85,8 @@ rule_results |>
     caption = paste(
       "Recalls caught by each exclusion rule. Canary, not typed and",
       "outside help excluded a recall; near empty, off topic and",
-      "instructed response held it for review."))
+      "instructed response held it for review, except the chain 11 recall,",
+      "which was excluded."))
 
 # recalls caught breaking rules + app decisions
 caught <- rule_results |>

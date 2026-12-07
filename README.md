@@ -101,4 +101,4 @@ The LLM scores are already in `data/`. Rerunning the scorer itself (`new_code/sc
 
 The report reads the anonymized data in `data/`, and loads Mesoudi's published data from his repository (https://github.com/amesoudi/mesoudi_whiten_dunbar_2006), pinned to one version. File paths are built with the `here` package, so the R files run from any folder inside the repo.
 
-The report runs on the main study. To render the pilot instead, set `pilot <- TRUE` in the report's first code chunk. Figures are saved as `writeup/figures/<pilot or main>/fig<number>-<pilot or main>-<what it shows>.png`, numbered as in the report.
+The report runs on the main study. Figures are saved as `writeup/figures/main/fig<number>-main-<what it shows>.png`, numbered as in the report. `writeup/figures/pilot/` holds the pilot's figures from an earlier version of the report.

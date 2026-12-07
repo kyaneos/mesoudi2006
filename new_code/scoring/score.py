@@ -273,7 +273,7 @@ def majority(runs):
     return combined
 
 
-# Each recall's 3 runs combined into one answer, for the recalls with all 3 runs done
+# Each recall's runs (3 for Claude, 1 for Gemma) combined into one answer, for the recalls with every run done
 def combined_answers(runs, recalls, rubric):
     combined = {}
     for code in recalls:
@@ -412,7 +412,7 @@ if todo:
             try:
                 answers, cost = call.result()
             except Exception as error:
-                # failed calls are skipped and doesn't cause script to crash, so calls still in progress are saved
+                # a failed call is skipped instead of crashing the script, so the rest of the group is still saved
                 print(f"{code} run {seed}: failed ({error}). Run again to retry it.")
                 continue
             spent += cost

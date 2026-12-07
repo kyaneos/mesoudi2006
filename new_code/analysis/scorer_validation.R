@@ -109,9 +109,8 @@ validation_table <- hand_vs_model |>
 validation_table |>
   knitr::kable(
     format = "latex", booktabs = TRUE, centering = FALSE, digits = 3,
-    col.names = c("Scorer", "r (at least 0.90)",
-                  "ICC lower bound (at least 0.75)",
-                  "Mean chain gap (at most 0.5)", "Passes"),
+    col.names = c("Scorer", "r (min 0.90)", "ICC lower bound (min 0.75)",
+                  "Mean chain gap (max 0.5)", "Passes"),
     caption = paste(
       "Each scorer against the hand coded third of the chains, with the",
       "preregistered limits for when no second human coder is available."))

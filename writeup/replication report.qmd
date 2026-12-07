@@ -20,6 +20,7 @@ format:
         \captionsetup[table]{singlelinecheck=false} % short captions on the left too
         \floatplacement{table}{H} % tables stay where they are in the text
         \floatplacement{figure}{H}
+        \AtBeginEnvironment{tabular}{\small} % slightly smaller tables so the wide ones fit the margins
 knitr:
   opts_chunk:
     fig.path: "figures/"
@@ -50,7 +51,7 @@ Repository: <https://github.com/kyaneos/mesoudi2006>\
 Preregistration: [doi.org/10.5281/zenodo.24232620](https://doi.org/10.5281/zenodo.24232620) (OSF registration: [osf.io/r27u4](https://osf.io/r27u4))\
 Hosted experiment (test mode): [whispers.sciminds.app](https://whispers.sciminds.app/?k=1a92573e7c01f81cf31a36136d7dc7d8&test=1)\
 Experiment code: [github.com/kyaneos/whispers](https://github.com/kyaneos/whispers) (also in the repository at `new_code/whispers/`)\
-Original paper: [2006_mesoudi_social_information_bias.pdf](https://github.com/kyaneos/mesoudi2006/blob/main/original_paper/2006_mesoudi_social_information_bias.pdf) (Retrieved on Oct 12, 2026 from [doi.org/10.1348/000712605X85871](https://doi.org/10.1348/000712605X85871))
+Original paper: [2006_mesoudi_social_information_bias.pdf](https://github.com/kyaneos/mesoudi2006/blob/main/original_paper/2006_mesoudi_social_information_bias.pdf) (Retrieved on Oct 8, 2026 from [doi.org/10.1348/000712605X85871](https://doi.org/10.1348/000712605X85871))
 :::
 
 ## Methods
@@ -113,19 +114,17 @@ All 10 of the original's differences are positive, so the exact p is 2/1,024 $\a
 ```{r bootstrap-effect}
 ```
 
-The 95% interval runs from `r round(boot_ci[1], 2)` to `r round(boot_ci[2], 2)` propositions around his observed `r round(mean(mesoudi_differences), 2)` (Table 6 resamples separately, so its bounds differ slightly). Its low end is about `r round(100 * boot_low_share)`% of his effect, so I planned around 75% of it, with 50% as a pessimistic case.
+The 95% interval runs from `r round(boot_ci[1], 2)` to `r round(boot_ci[2], 2)` propositions around his observed `r round(mean(mesoudi_differences), 2)` (the planned test under **Confirmatory analysis** resamples separately, so its bounds and p differ slightly). Its low end is about `r round(100 * boot_low_share)`% of his effect, so I planned around 75% of it, with 50% as a pessimistic case.
 
 For each number of chains from 4 to 48, in multiples of 4 so the reading orders balance, and each true effect of 100%, 75%, or 50% of the original study's, I simulated 1,000 studies. Power is the share that came out significant, at p \< 0.05 for the planned test and at the original's Bonferroni-corrected p \< 0.01 for the four pairs. Gossip versus everyday social is left out, because the original found no significant difference between them. When the simulated effect was zero, each test was significant about as often as its alpha.
 
 ```{r mesoudi-effects}
-#| results: hide
 ```
 
 ```{r one-experiment}
 ```
 
 ```{r no-effect}
-#| results: hide
 ```
 
 ```{r power-sims}
@@ -200,7 +199,7 @@ Two of these differences could matter. Online participants may be less attentive
 
 #### Actual Sample
 
-Participants were US adults recruited on Prolific on November 17 and 18, 2026. Of 84 participants, `r sum(recall_outcomes$status == "excluded")` were excluded: `r sum(recall_outcomes$exclude_reason %in% "not_typed")` pasted their recall rather than typing it, and `r sum(recall_outcomes$exclude_reason %in% "no_final_questions")` had no final questions saved. One more participant left before finishing, and one timed out and retook the same generation (see **Differences from pre-data collection methods plan**). Each other excluded or unfinished generation was rerun with a new participant before the chain continued, giving a final sample of `r nrow(recalls)` participants in `r nrow(complete_chains)` complete chains of 4 generations, as planned, against the original's 40 participants in 10 chains. Each of the 4 reading orders was assigned to `r unique(chains_per_order)` chains. Participants were `r min(ages)` to `r max(ages)` years old (M = `r format_number(mean(ages), 1)`, SD = `r format_number(sd(ages), 1)`); `r gender_counts[["Man"]]` identified as men, `r gender_counts[["Woman"]]` as women, `r gender_counts[["Non-binary"]]` as non-binary, and `r gender_counts[["Prefer not to say"]]` preferred not to say. English was the native language of `r english_counts[["native"]]` and a fluent second language of `r english_counts[["fluent"]]`. Exclusion counts are in the exclusions table under **Sanity checks**.
+Participants were US adults recruited on Prolific on November 17 and 18, 2026. Of 84 participants, `r sum(recall_outcomes$status == "excluded")` were excluded: `r sum(recall_outcomes$exclude_reason %in% "not_typed")` inserted their recall rather than typing it, and `r sum(recall_outcomes$exclude_reason %in% "no_final_questions")` had no final questions saved. One more participant left before finishing, and one timed out and retook the same generation (see **Differences from pre-data collection methods plan**). Each other excluded or unfinished generation was rerun with a new participant before the chain continued, giving a final sample of `r nrow(recalls)` participants in `r nrow(complete_chains)` complete chains of 4 generations, as planned, against the original's 40 participants in 10 chains. Each of the 4 reading orders was assigned to `r unique(chains_per_order)` chains. Participants were `r min(ages)` to `r max(ages)` years old (M = `r format_number(mean(ages), 1)`, SD = `r format_number(sd(ages), 1)`); `r gender_counts[["Man"]]` identified as men, `r gender_counts[["Woman"]]` as women, `r gender_counts[["Non-binary"]]` as non-binary, and `r gender_counts[["Prefer not to say"]]` preferred not to say. English was the native language of `r english_counts[["native"]]` and a fluent second language of `r english_counts[["fluent"]]`. Exclusion counts are in the exclusions table under **Sanity checks**.
 
 #### Differences from pre-data collection methods plan
 
@@ -209,6 +208,8 @@ Claude was chosen as the primary scorer before any main data were scored, becaus
 In chain 13, the generation 3 participant timed out and came back a minute later. The application gave them the same slot, and their second attempt passed. This recall was kept, although the preregistration specified that reruns use a new participant. As a result, this participant read the text twice.
 
 In chain 11, the generation 1 participant typed a full recall, but their final questions were never saved. Because there were no answers for the instructed-response and outside-help checks, the recall was excluded and rerun. No preregistered rule covered missing data. The rule table counts this recall as failing instructed_response due to having no answer to check.
+
+The study was listed on Prolific at an estimated 10 minutes rather than the preregistered 15, with the same \$3 pay.
 
 The reading time for the chain 6 generation 4 participant was not saved, so they are left out of the reading-pace check.
 
@@ -224,9 +225,9 @@ Each row of the data is one participant's recall of one paragraph. It records th
 
 | chain | generation | material | position | score |
 |-------|------------|----------|----------|-------|
-| 3     | 2          | social   | 3        | 9     |
+| 3     | 2          | social   | 3        | 1     |
 
-Responses are loaded from the study app's export, and because the pilot ran on the test chains, only test rows are kept for the pilot and only main study rows for the main study.
+Responses are loaded from the anonymized copy of the study app's export, and because the pilot ran on the test chains, only test rows are kept for the pilot and only main study rows for the main study.
 
 ```{r import-data}
 ```
@@ -417,7 +418,7 @@ First generation participants recalled `r format_number(filter(g1_overall, study
 
 ### Summary of Replication Attempt
 
-**H1** replicated: social information survived transmission better than nonsocial information, at about three quarters of the original's effect with the primary scorer. The secondary scorer agreed. **H2** partially replicated: gossip was recalled better than both nonsocial materials, but everyday social was not significantly better than either nonsocial material, in this study or on the original's data. **H3** was suggestive, with both studies trending toward gossip.
+**H1** replicated: social information survived transmission better than nonsocial information, at about three quarters of the original's effect with the primary scorer. The secondary scorer agreed. **H2** partially replicated: gossip was recalled better than both nonsocial materials, but everyday social was not significantly better than either nonsocial material, in this study or on the original's data with the sign-flip test, although the original treated its p = .011 as significant. **H3** was suggestive, with both studies trending toward gossip.
 
 ### Commentary
 
@@ -443,5 +444,9 @@ During the revision process of this report, I first entered values by hand and t
 ## Session information
 
 ```{r session-info}
-sessionInfo()
+# the LAPACK line is too long for the page, so it's split in two
+sessionInfo() |>
+  capture.output() |>
+  str_replace(";  LAPACK", ";\n        LAPACK") |>
+  writeLines()
 ```
