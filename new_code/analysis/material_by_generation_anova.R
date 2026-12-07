@@ -1,9 +1,8 @@
-# The original's 4 (material) x 4 (generation) repeated-measures ANOVA, with
-# chains as the units and without gender, run on the original's data and on
-# this study's (primary scorer), the figure of all four materials by
-# generation, and Mesoudi's multilevel model. The report runs this code
-# each time it renders using the "## ---- label ----" markers, after
-# load_scores.R.
+# The original's 4 (material) x 4 (generation) repeated-measures ANOVA without
+# gender, chains as units, on the original's data and this study's. Also the
+# figure of all four materials by generation, and Mesoudi's multilevel model.
+# The report runs each "## ---- label ----" chunk when it renders, after
+# load_scores.R
 
 ## ---- material-by-generation-anova ----
 # one study's ANOVA as table rows. Greenhouse-Geisser corrected by default,

@@ -1,7 +1,6 @@
-# An exploratory analysis of first generation recall of each material here
-# and in the original, to see how recall in an online sample compares with
-# the in-person original. The report runs this code each time it renders
-# using the "## ---- label ----" markers, after load_scores.R.
+# Exploratory: first generation recall of each material here vs the original,
+# to compare an online sample with the in-person original. The report runs each
+# "## ---- label ----" chunk when it renders, after load_scores.R
 
 ## ---- g1-recall ----
 # first generation recall of each material, here and in the original

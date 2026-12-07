@@ -1,7 +1,6 @@
 # Power simulation for the Mesoudi, Whiten, and Dunbar (2006) Experiment 2
-# replication. The report runs this code each time it renders, piece by
-# piece, using the "## ---- label ----" markers. This file can also run on
-# its own with Rscript power_sim.R
+# replication. The report runs each "## ---- label ----" chunk when it renders.
+# Also runs on its own with Rscript power_sim.R
 
 ## ---- setup ----
 library(tidyverse)
@@ -64,7 +63,7 @@ mesoudi_planned_p <- sign_flip_p(mesoudi_differences)
 
 ## ---- bootstrap-effect ----
 # bootstrap CI: resample the chains with replacement 10,000 times, take the
-# middle 95% of the means
+# middle 95% of the means (99% for the pairs)
 bootstrap_ci <- function(differences, level = 0.95, n_boot = 10000) {
   boot_means <- map_dbl(1:n_boot,
                         \(i) mean(sample(differences, replace = TRUE)))

@@ -1,7 +1,6 @@
 # How the primary scorer was chosen, and the preregistered checks of the two
-# LLM scorers against the hand coded third of the chains. The report runs
-# this code each time it renders using the "## ---- label ----" markers,
-# after load_scores.R has read the scores.
+# LLM scorers against the hand coded third of the chains. The report runs each
+# "## ---- label ----" chunk when it renders, after load_scores.R
 
 ## ---- scorer-choice ----
 # one model's runs on the original's recalls ("mesoudi") or this study's
@@ -67,7 +66,7 @@ hand_vs_model <- imap(scores_by_model, \(scores, scorer)
 min_r <- 0.90
 # and the ICC's lower 95% bound must reach this
 min_icc_lower <- 0.75
-# a hand coded chain's difference can be off by this much
+# hand coded chains' differences can be off by this much on average
 max_chain_gap <- 0.5
 
 # how much each hand coded chain's social minus nonsocial difference changes

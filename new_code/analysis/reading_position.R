@@ -1,7 +1,6 @@
-# An exploratory analysis of whether a paragraph's position in the reading
-# order affects how much of it survives, which the balanced Latin square
-# separates from material. The report runs this code each time it renders
-# using the "## ---- label ----" markers, after load_scores.R.
+# Exploratory: whether a paragraph's position in the reading order affects how
+# much of it is recalled. The report runs each "## ---- label ----" chunk when
+# it renders, after load_scores.R
 
 ## ---- recall-by-reading-pos ----
 # which material each chain read in each position, from the app's four

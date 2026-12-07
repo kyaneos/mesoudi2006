@@ -1,7 +1,7 @@
-# The planned test (H1): each chain's social minus nonsocial difference,
-# with a sign-flip test, in the original and this study, and the figure that
-# shows the difference by generation. The report runs this code each time it
-# renders using the "## ---- label ----" markers, after load_scores.R.
+# The planned test (H1): each chain's social minus nonsocial difference with a
+# sign-flip test, in the original and this study, plus the figure of the
+# difference by generation. The report runs each "## ---- label ----" chunk
+# when it renders, after load_scores.R
 
 ## ---- social-vs-nonsocial-test ----
 set.seed(2006) # the same flips on every render

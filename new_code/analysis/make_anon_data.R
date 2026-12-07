@@ -2,9 +2,8 @@
 # with the repo can rerun the analysis. Run it with Rscript, after
 # `npm run export -- ../../data/private/whispers_responses.json` in whispers
 # has saved the raw rows from PocketBase to the gitignored data/private/.
-# Prolific IDs are never stored, so nothing here identifies a participant.
-# Row ids, session tokens, browser details and the raw event logs are left
-# out.
+# Prolific IDs are never stored, so nothing here identifies a participant. Row
+# ids, session tokens, browser details and raw event logs are left out
 library(tidyverse)
 
 # here() builds each path from the repo's top folder

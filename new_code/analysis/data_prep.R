@@ -1,6 +1,5 @@
 # Data preparation for the Mesoudi, Whiten, and Dunbar (2006) Experiment 2
-# replication. The report runs this code each time it renders, piece by
-# piece, using the "## ---- label ----" markers.
+# replication. The report runs each "## ---- label ----" chunk when it renders
 
 ## ---- import-data ----
 # raw data are in the whispers PocketBase (lab login needed).

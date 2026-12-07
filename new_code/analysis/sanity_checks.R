@@ -1,6 +1,5 @@
 # Sanity checks for the Mesoudi, Whiten, and Dunbar (2006) Experiment 2
-# replication. The report runs this code each time it renders, piece by
-# piece, using the "## ---- label ----" markers.
+# replication. The report runs each "## ---- label ----" chunk when it renders
 
 ## ---- writing-times ----
 # writing time per participant: median, min, max
@@ -78,7 +77,7 @@ ggplot(reading_speeds, aes(x = generation, y = wpm)) +
             inherit.aes = FALSE) +
   geom_hline(data = reference_lines,
              aes(yintercept = rate, linetype = line), color = "grey50") +
-  # a fixed seed so the dots land in the same place every render
+  # fixed seed so points don't change when rerendered
   geom_point(position = position_jitter(width = 0.1, height = 0, seed = 1),
              color = "#2A7CBE") +
   scale_fill_manual(values = "#E1EFF8", name = NULL) +

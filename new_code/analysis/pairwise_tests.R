@@ -1,8 +1,7 @@
-# The four pairwise comparisons (H2), each pairing a social material with a
-# nonsocial one, on the original's data and on this study's (primary
-# scorer), plus gossip vs everyday social, which is reported descriptively.
-# The report runs this code each time it renders using the
-# "## ---- label ----" markers, after load_scores.R.
+# The four pairwise comparisons (H2), each a social material vs a nonsocial
+# one, on the original's data and this study's. Plus gossip vs everyday social
+# (H3), reported descriptively. The report runs each "## ---- label ----" chunk
+# when it renders, after load_scores.R
 
 ## ---- pairwise-tests ----
 set.seed(2006) # the same flips on every render

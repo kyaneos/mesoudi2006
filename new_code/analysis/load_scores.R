@@ -1,7 +1,6 @@
-# Score loading for the Mesoudi, Whiten, and Dunbar (2006) Experiment 2
-# replication. The report runs this code each time it renders, piece by
-# piece, using the "## ---- label ----" markers. Run after data_prep.R and
-# power_sim.R
+# Loads the LLM scores, plus the helpers that format numbers for the text and
+# tables. The report runs each "## ---- label ----" chunk when it renders,
+# after data_prep.R and power_sim.R (chain_differences() is in power_sim.R)
 
 ## ---- load-scores ----
 # mean and SE of each material across chains, within any existing groups
@@ -19,7 +18,7 @@ summarize_materials <- function(scores) {
 # p-values for tables, small ones as < 0.001
 format_p <- function(p) if_else(p < 0.001, "< 0.001", sprintf("%.3f", p))
 
-# CI interval for the tables, e.g. [1.30, 2.88]
+# CI for the tables, e.g. [1.30, 2.88]
 format_ci <- function(low, high) sprintf("[%.2f, %.2f]", low, high)
 
 # the same, from an interval saved as c(low, high)
