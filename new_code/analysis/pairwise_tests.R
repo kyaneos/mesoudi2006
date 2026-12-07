@@ -12,8 +12,9 @@ mesoudi_pairs <- chain_differences(mesoudi) |>
 replication_pairs <- differences_by_model$Claude |>
   mutate(gossip_vs_social = gossip - social)
 
-# each pair is the same sign-flip test as H1, at Bonferroni-corrected
-# 0.01. Names are the table's labels, values are the column names
+# each pair is the same sign-flip test as H1, at the original's
+# Bonferroni-corrected 0.01. Names are the table's labels, values are the
+# column names
 pair_columns <- c(`Gossip vs individual` = "gossip_vs_individual",
                   `Gossip vs physical` = "gossip_vs_physical",
                   `Everyday social vs individual` = "social_vs_individual",

@@ -2,7 +2,7 @@
 # much of it is recalled. The report runs each "## ---- label ----" chunk when
 # it renders, after load_scores.R
 
-## ---- recall-by-reading-pos ----
+## ---- reading-pos-anova ----
 # which material each chain read in each position, from the app's four
 # orders (whispers src/lib/materials.js). Each order is one row of a
 # balanced Latin square
@@ -50,6 +50,7 @@ anova(position_model) |>
       "Whether a paragraph's position in the reading order affects recall,",
       "with chains as the units, Greenhouse-Geisser corrected."))
 
+## ---- recall-by-reading-pos ----
 ggplot(position_means, aes(x = position, y = score)) +
   stat_summary(fun = mean, geom = "col", fill = "#C3DDF0", width = 0.6) +
   stat_summary(fun.data = mean_se, geom = "linerange",

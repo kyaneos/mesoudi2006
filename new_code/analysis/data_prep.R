@@ -38,7 +38,7 @@ has_scores <- has_data && file.exists(claude_scores_path)
 
 ## ---- exclusion-rules ----
 # exclusion rules to check the app met exclusion criteria (whispers
-# src/lib/server/gate.js)
+# src/lib/server/gate.js and src/routes/api/finish/+server.js)
 canary_word <- "erstwhile"  # the word the hidden note asks an AI to use
 min_typed_share <- 0.5      # at least half as many keystrokes as characters
 min_words <- 10             # nearly empty: under 10 words,
@@ -122,8 +122,9 @@ recall_outcomes |>
     format = "latex", booktabs = TRUE, centering = FALSE,
     col.names = c("Outcome", "Recalls"),
     caption = paste(
-      "What happened to each recall. Excluded recalls and those whose",
-      "participant left were rerun with a new participant."))
+      "What happened to each recall. Excluded recalls and the one whose",
+      "participant left were rerun with a new participant. The participant",
+      "who timed out retook the same generation."))
 
 # only accepted recalls go on to scoring
 recalls <- filter(responses, status == "passed")

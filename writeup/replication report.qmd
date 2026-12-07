@@ -38,7 +38,7 @@ How do people pass models of their world to others? Much of what we know is pass
 @mesoudi2006 used transmission chains to ask whether social information survives better than nonsocial information. In their Experiment 2, chains of four people passed on their recalls of four short paragraphs. These paragraphs, matched in length and structure, contained information about gossip (an affair with a married professor), everyday social interactions (asking someone for directions), individual actions (rushing to a lecture), and the physical environment (hot weather leading to forest fires). Each retelling was scored by how many of the original paragraph’s propositions, smaller countable units of meaning, it still contained. The two social paragraphs survived better than the two nonsocial ones, and gossip and everyday social information did not differ reliably, which the authors attributed to both involving people interacting with each other. This report tests three hypotheses from the original:
 
 - **H1:** Social information survives transmission better than nonsocial information (confirmatory)
-- **H2:** Each kind of social information survives transmission better than each kind of nonsocial information
+- **H2:** Each kind of social information survives transmission better than each kind of nonsocial information (secondary)
 - **H3:** Gossip survives transmission better than everyday social information (descriptive)
 
 I replicated Experiment 2 online with US adults from Prolific, through a web application built for chain studies that pass each recall to the next participant (see **Procedure**). The main differences from the original, running the study online, scoring recalls with LLMs, and setting the sample size by simulation, are described in **Methods**.
@@ -113,7 +113,7 @@ All 10 of the original's differences are positive, so the exact p is 2/1,024 $\a
 ```{r bootstrap-effect}
 ```
 
-The 95% interval runs from `r round(boot_ci[1], 2)` to `r round(boot_ci[2], 2)` propositions around his observed `r round(mean(mesoudi_differences), 2)`. Its low end is about `r round(100 * boot_low_share)`% of his effect, so I planned around 75% of it, with 50% as a pessimistic case.
+The 95% interval runs from `r round(boot_ci[1], 2)` to `r round(boot_ci[2], 2)` propositions around his observed `r round(mean(mesoudi_differences), 2)` (Table 6 resamples separately, so its bounds differ slightly). Its low end is about `r round(100 * boot_low_share)`% of his effect, so I planned around 75% of it, with 50% as a pessimistic case.
 
 For each number of chains from 4 to 48, in multiples of 4 so the reading orders balance, and each true effect of 100%, 75%, or 50% of the original study's, I simulated 1,000 studies. Power is the share that came out significant, at p \< 0.05 for the planned test and at the original's Bonferroni-corrected p \< 0.01 for the four pairs. Gossip versus everyday social is left out, because the original found no significant difference between them. When the simulated effect was zero, each test was significant about as often as its alpha.
 
@@ -190,7 +190,7 @@ Exclusions targeted only recalls that did not reflect the task. Recalls that wer
 
 The original sample was 40 students (mean age 21.4) who "participated voluntarily, were unpaid and had normal reading and writing ability," run in person "in groups of between one and five." My sample was adults living in the US (mean age `r format_number(mean(ages), 1)`, range `r min(ages)` to `r max(ages)`), recruited through Prolific and participating alone and online for pay. The original's students were likely at the authors' UK universities, so the sample here also differs in country and is not limited to students. The number of chains was set by the power simulation. The original also balanced chains by gender, with five female and five male chains. I collected gender but did not balance or model it. Neither of the original's experiments found a gender effect, so this difference should not affect the result.
 
-Instead of completing the experimental task in person on a paper booklet as in the original, my study takes place online via web application. In the booklet, rereading, copying, and outside help were ruled out physically. The added measures (see **Procedure**) exist to rule out the same things online. Excluded generations were rerun, which the original never needed. Recalls were also passed on with spacing corrected automatically, which is the closest online equivalent to the original experimenter typing them up. The original does not say how order was counterbalanced, so the balanced Latin square is my interpretation, backed by Mesoudi (personal communication, November 13, 2026).
+Instead of completing the experimental task in person on a paper booklet as in the original, my study took place online via a web application. In the booklet, rereading, copying, and outside help were ruled out physically. The added measures (see **Procedure**) exist to rule out the same things online. Excluded generations were rerun, which the original never needed. Recalls were also passed on with spacing corrected automatically, which is the closest online equivalent to the original experimenter typing them up. The original does not say how order was counterbalanced, so the balanced Latin square is my interpretation, backed by Mesoudi (personal communication, November 13, 2026).
 
 The largest analytic difference is scoring. The original hand coded every recall, and a blind second coder coded three of the ten chains to check reliability. I scored with LLMs validated against hand coding of a third of the chains, and skipped the recall quantity measure (see **Analysis Plan**). My confirmatory test is also a single sign-flip test on the social versus nonsocial contrast, where the original used a mixed ANOVA with planned comparisons, and I report the original analysis alongside it.
 
@@ -200,7 +200,7 @@ Two of these differences could matter. Online participants may be less attentive
 
 #### Actual Sample
 
-Participants were US adults recruited on Prolific on November 17 and 18, 2026. Of 84 participants, `r sum(recall_outcomes$status == "excluded")` were excluded under the preregistered rules: `r sum(recall_outcomes$exclude_reason %in% "not_typed")` pasted their recall rather than typing it, and `r sum(recall_outcomes$exclude_reason %in% "no_final_questions")` did not complete the final questions. One more participant left before finishing, and one timed out and retook the same generation (see **Differences from pre-data collection methods plan**). Each excluded or unfinished generation was rerun with a new participant before the chain continued, giving a final sample of `r nrow(recalls)` participants in `r nrow(complete_chains)` complete chains of 4 generations, as planned, against the original's 40 participants in 10 chains. Each of the 4 reading orders was assigned to `r unique(chains_per_order)` chains. Participants were `r min(ages)` to `r max(ages)` years old (M = `r format_number(mean(ages), 1)`, SD = `r format_number(sd(ages), 1)`); `r gender_counts[["Man"]]` identified as men, `r gender_counts[["Woman"]]` as women, `r gender_counts[["Non-binary"]]` as non-binary, and `r gender_counts[["Prefer not to say"]]` preferred not to say. English was the native language of `r english_counts[["native"]]` and a fluent second language of `r english_counts[["fluent"]]`. All counts are in the exclusions table under **Sanity checks**.
+Participants were US adults recruited on Prolific on November 17 and 18, 2026. Of 84 participants, `r sum(recall_outcomes$status == "excluded")` were excluded: `r sum(recall_outcomes$exclude_reason %in% "not_typed")` pasted their recall rather than typing it, and `r sum(recall_outcomes$exclude_reason %in% "no_final_questions")` had no final questions saved. One more participant left before finishing, and one timed out and retook the same generation (see **Differences from pre-data collection methods plan**). Each other excluded or unfinished generation was rerun with a new participant before the chain continued, giving a final sample of `r nrow(recalls)` participants in `r nrow(complete_chains)` complete chains of 4 generations, as planned, against the original's 40 participants in 10 chains. Each of the 4 reading orders was assigned to `r unique(chains_per_order)` chains. Participants were `r min(ages)` to `r max(ages)` years old (M = `r format_number(mean(ages), 1)`, SD = `r format_number(sd(ages), 1)`); `r gender_counts[["Man"]]` identified as men, `r gender_counts[["Woman"]]` as women, `r gender_counts[["Non-binary"]]` as non-binary, and `r gender_counts[["Prefer not to say"]]` preferred not to say. English was the native language of `r english_counts[["native"]]` and a fluent second language of `r english_counts[["fluent"]]`. Exclusion counts are in the exclusions table under **Sanity checks**.
 
 #### Differences from pre-data collection methods plan
 
@@ -239,7 +239,7 @@ The exclusion rules were run again on the saved data, to check each decision the
 #| eval: !expr has_data
 ```
 
-Of `r nrow(recall_outcomes)` recalls, `r sum(recall_outcomes$outcome == "passed")` passed directly and `r sum(str_starts(recall_outcomes$outcome, "passed after review"))` passed after review. The `r sum(recall_outcomes$status == "excluded")` excluded recalls and the `r sum(recall_outcomes$status == "abandoned")` whose participant left or timed out were each rerun with a new participant.
+Of `r nrow(recall_outcomes)` recalls, `r sum(recall_outcomes$outcome == "passed")` passed directly and `r sum(str_starts(recall_outcomes$outcome, "passed after review"))` passed after review. The `r sum(recall_outcomes$status == "excluded")` excluded recalls and the participant who left were each rerun with a new participant, and the one who timed out retook the same generation.
 
 ```{r exclusions}
 #| eval: !expr has_data
@@ -292,11 +292,11 @@ The hand codes are read from the coding sheet, and each hand coded paragraph is 
 
 ### Confirmatory analysis
 
-@mesoudi2006 conclude that "human cultural transmission is biased toward information concerning social interactions over equivalent nonsocial information." This is the main inference of the paper. The original tested it in two steps. First, an overall ANOVA asked whether the four materials differed at all in how much of them survived, F(3, 24) = 12.99. This test does not say which materials did better, so it would have been just as significant if the physical paragraph had survived best. Second, four pairwise comparisons, each pairing a social paragraph with a nonsocial one, showed the direction of the difference. Neither step alone tests the claim.
+@mesoudi2006 conclude that "human cultural transmission is biased toward information concerning social interactions over equivalent non-social information." This is the main inference of the paper. The original tested it in two steps. First, an overall ANOVA asked whether the four materials differed at all in how much of them survived, F(3, 24) = 12.99. This test does not say which materials did better, so it would have been just as significant if the physical paragraph had survived best. Second, four pairwise comparisons, each pairing a social paragraph with a nonsocial one, showed the direction of the difference. Neither step alone tests the claim.
 
 I tested the claim in one step (**H1**), with the sign-flip test on each chain's social minus nonsocial difference. The test's main assumption is that, if social and nonsocial information survive equally well, each chain's difference is as likely to be negative as positive. The test does not require the differences to have a normal distribution, which 20 chains are too few to check. Because it is a single test, it also does not need the sphericity correction of ANOVA or the multiple-comparison correction of pairwise tests, which the original's tests needed.
 
-I also report the original ANOVA, Mesoudi's multilevel model, and the pairwise comparisons (**H2** and **H3**), and plot correct recall by generation and material next to the original's Figure 4.
+I also report the original ANOVA, Mesoudi's multilevel model, and the pairwise comparisons (**H2** and **H3**), and plot correct recall by generation and material next to Mesoudi's Figure 4.
 
 #### Confirmatory test (H1)
 
@@ -389,6 +389,11 @@ One proposition at a time, Claude's three runs gave the same answer `r round(100
 
 I ran two exploratory analyses. First, I tested whether a paragraph's position in the original reading order affects how much of it survives. Second, I compared first generation recall in each material with the original's, to see how recall in an online sample compares with the in-person original.
 
+```{r reading-pos-anova}
+#| eval: !expr has_scores
+#| message: false
+```
+
 ```{r recall-by-reading-pos}
 #| eval: !expr has_scores
 #| message: false
@@ -397,7 +402,7 @@ I ran two exploratory analyses. First, I tested whether a paragraph's position i
 #| fig-height: 3.5
 ```
 
-Recall dropped slightly from the first position to the last, from `r format_number(filter(position_averages, position == 1)$score)` to `r format_number(filter(position_averages, position == 4)$score)` propositions, but position had no reliable effect. Because the Latin square put every material in every position equally often, the material effect is not an order effect.
+Recall dropped from the first position to the last, from `r format_number(filter(position_averages, position == 1)$score)` to `r format_number(filter(position_averages, position == 4)$score)` propositions, but position had no reliable effect. Because the Latin square put every material in every position equally often, the material effect is not an order effect.
 
 ```{r g1-recall}
 #| eval: !expr has_scores
@@ -412,7 +417,7 @@ First generation participants recalled `r format_number(filter(g1_overall, study
 
 ### Summary of Replication Attempt
 
-**H1** replicated: social information survived transmission better than nonsocial information, at about three quarters of the original's effect, with both scorers. **H2** partially replicated: gossip was recalled better than both nonsocial materials, but everyday social was not significantly better than either nonsocial material, in this study or on the original's data. **H3** was suggestive, with both studies trending toward gossip.
+**H1** replicated: social information survived transmission better than nonsocial information, at about three quarters of the original's effect with the primary scorer. The secondary scorer agreed. **H2** partially replicated: gossip was recalled better than both nonsocial materials, but everyday social was not significantly better than either nonsocial material, in this study or on the original's data. **H3** was suggestive, with both studies trending toward gossip.
 
 ### Commentary
 

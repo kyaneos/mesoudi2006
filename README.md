@@ -11,7 +11,7 @@ mesoudi2006/
 ├── writeup/
 │   ├── replication report.qmd               full replication report
 │   ├── replication-report.pdf               full rendered report
-│   └── figures/                             figures report render saves, in pilot/ and main/
+│   └── figures/                             figures the report saves when it renders, in pilot/ and main/
 ├── new_code/
 │   ├── analysis/
 │   │   ├── data_prep.R                      loads data, exclusion rules, asserts
@@ -22,7 +22,7 @@ mesoudi2006/
 │   │   ├── material_by_generation_anova.R   the original's ANOVA and its figure
 │   │   ├── scorer_validation.R              LLM scorers checked against the hand codes
 │   │   ├── reading_position.R               recall by reading position
-│   │   ├── g1_recall.R                      first-generation recall vs the original
+│   │   ├── g1_recall.R                      first generation recall vs the original
 │   │   └── make_anon_data.R                 writes anonymized files in data/
 │   ├── power/
 │   │   └── power_sim.R                      power simulation
@@ -30,14 +30,14 @@ mesoudi2006/
 │   │   ├── score.py                         LLM scorer
 │   │   ├── prompt.txt                       LLM scorer prompt
 │   │   └── propositions.csv                 the 56 propositions, 14 per paragraph
-│   ├── coding_sheet.R                       makes blind hand-coding sheet
+│   ├── coding_sheet.R                       makes the blind hand coding sheet
 │   └── whispers/                            web app (git submodule)
 ├── data/                                    anonymized data (see Data below)
 │   └── private/                             raw data, coding sheets, scorer logs (gitignored, not in the repo)
 ├── original_paper/                          the original article (Mesoudi et al., 2006)
 ├── original_code/
 │   └── mesoudi_whiten_dunbar_2006/          Mesoudi's published data and code (git submodule)
-├── presentation/                            slides for final presentation
+├── presentation/                            presentation materials
 ├── mesoudi2006.Rproj                        RStudio project; opening it starts R in this folder
 ├── renv.lock                                exact R package versions (see Rerunning the analysis)
 └── renv/, .Rprofile                         renv's setup, which loads the project's packages (writeup/.Rprofile does the same for the report)
@@ -51,7 +51,7 @@ The two submodules are separate repositories. To get them, clone with `git clone
 
 ## Data
 
-Raw data is stored in private database. `new_code/analysis/make_anon_data.R` writes anonymized copies to `data/`, which the report reads. Prolific IDs were never stored. Row ids, session tokens, browser details and raw event logs are left out.
+Raw data is stored in a private database. `new_code/analysis/make_anon_data.R` writes anonymized copies to `data/`, which the report reads. Prolific IDs were never stored. Row ids, session tokens, browser details and raw event logs are left out.
 
 `responses-anon.csv` has one row per response, pilot and main study:
 
@@ -78,10 +78,10 @@ Raw data is stored in private database. `new_code/analysis/make_anon_data.R` wri
 
 The other files link recalls to hand codes and scores, each once for the pilot (`_pilot`) and once for the main study (`_study`):
 
-- `coding_key_*-anon.csv`: each hand-coded recall's code (R01, R02, ...) with its chain and generation. The pilot hand coded every recall, the main study a random third of the chains
+- `coding_key_*-anon.csv`: each hand coded recall's code (R01, R02, ...) with its chain and generation. The pilot hand coded every recall, the main study a random third of the chains
 - `coded_*-anon.xlsx`: hand codes. The `rubric` tab lists the propositions; each other tab is one coder, one row per recall, 1 if a proposition is present
-- `llm_scores_*_claude-anon.csv` and `llm_scores_study_gemma-anon.csv`: each frozen scorer's score for each recall and paragraph (`material`), out of 14. Main-study recalls are named by chain and generation, e.g. C03G2
-- `llm_runs_study_claude-anon.csv` and `llm_runs_study_gemma-anon.csv`: each frozen scorer's answer (`present`, TRUE or FALSE) for each proposition in each run of each main-study recall. Claude ran three times per recall and Gemma once
+- `llm_scores_*_claude-anon.csv` and `llm_scores_study_gemma-anon.csv`: each frozen scorer's score for each recall and paragraph (`material`), out of 14. Main study recalls are named by chain and generation, e.g. C03G2
+- `llm_runs_study_claude-anon.csv` and `llm_runs_study_gemma-anon.csv`: each frozen scorer's answer (`present`, TRUE or FALSE) for each proposition in each run of each main study recall. Claude ran three times per recall and Gemma once
 - `llm_runs_mesoudi_claude-anon.csv` and `llm_runs_mesoudi_gemma-anon.csv`: the same, for the original's 40 recalls, which chose the primary scorer. Only the answers are included, not Mesoudi's recall text
 
 ## Rerunning the analysis

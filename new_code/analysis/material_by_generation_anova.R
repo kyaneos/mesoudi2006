@@ -79,7 +79,6 @@ multilevel_row <- function(scores, study) {
     mutate(material = factor(material,
                              levels = c("gossip", "social",
                                         "individual", "physical")),
-           generation = factor(generation),
            # one participant per chain and generation
            participant = paste(chain, generation))
   # Maximum Likelihood, as in Mesoudi's reanalysis, so the models with and

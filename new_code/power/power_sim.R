@@ -84,7 +84,8 @@ test_labels <- c(difference = "Social vs nonsocial",
                  social_vs_physical = "Everyday social vs physical")
 
 # the original's effect for each test: mean and SD of its 10 chain
-# differences, and its alpha (0.01 for the pairs, Bonferroni corrected)
+# differences, and its alpha (the original's Bonferroni-corrected 0.01 for
+# the pairs)
 mesoudi_effects <- chain_differences(mesoudi) |>
   # reshape table from wide to long, so one row per chain per test
   pivot_longer(difference:social_vs_physical,
