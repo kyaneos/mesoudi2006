@@ -15,8 +15,7 @@ reading_orders <- tibble(
                "individual", "physical", "social", "gossip",
                "physical", "gossip", "individual", "social"))
 
-# each chain's mean score for the paragraph it read in each position, across
-# its four generations
+# each chain's mean score per reading position, across its four generations
 position_means <- scores_by_model$Claude |>
   left_join(distinct(recalls, chain, order), by = "chain") |>
   left_join(reading_orders, by = c("order", "material")) |>
@@ -28,8 +27,8 @@ position_averages <- position_means |>
   group_by(position) |>
   summarize(score = mean(score))
 
-# does position matter? The same repeated-measures ANOVA as the original's,
-# with chains as the units and Greenhouse-Geisser corrected
+# same repeated-measures ANOVA as the original's, with position instead of
+# material, chains as units and Greenhouse-Geisser corrected
 position_model <- position_means |>
   mutate(position = factor(position)) |>
   afex::aov_ez(id = "chain", dv = "score", data = _, within = "position")
@@ -56,6 +55,7 @@ ggplot(position_means, aes(x = position, y = score)) +
   stat_summary(fun = mean, geom = "col", fill = "#C3DDF0", width = 0.6) +
   stat_summary(fun.data = mean_se, geom = "linerange",
                linewidth = 1, color = "grey25") +
+  # see-through points, fixed seed so points don't change when rerendered
   geom_point(color = "#1565C0", alpha = 0.6,
              position = position_jitter(width = 0.15, height = 0,
                                         seed = 1)) +

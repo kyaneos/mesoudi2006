@@ -2,8 +2,9 @@
 # with the repo can rerun the analysis. Run it with Rscript, after
 # `npm run export -- ../../data/private/whispers_responses.json` in whispers
 # has saved the raw rows from PocketBase to the gitignored data/private/.
-# Prolific IDs are never stored, so nothing here identifies a participant. Row ids, session tokens, browser details and
-# the raw event logs are left out.
+# Prolific IDs are never stored, so nothing here identifies a participant.
+# Row ids, session tokens, browser details and the raw event logs are left
+# out.
 library(tidyverse)
 
 # here() builds each path from the repo's top folder
@@ -28,9 +29,9 @@ responses |>
   arrange(desc(test), chain, generation) |>
   write_csv(file.path(data_dir, "responses-anon.csv"))
 
-# the coding key (recall code to chain and generation, without the row id),
-# the hand codes and both frozen scorers' scores, for whichever of the pilot
-# and the study exist yet
+# coding key (recall code to chain and generation, without the row id), hand
+# codes and both scorers' scores, for the pilot and the study if they exist
+# yet
 for (which_data in c("pilot", "study")) {
   key_file <- file.path(private, paste0("coding_key_", which_data, ".csv"))
   if (file.exists(key_file)) {
@@ -53,9 +54,9 @@ for (which_data in c("pilot", "study")) {
   }
 }
 
-# each scorer's present/absent answer for every proposition in every run,
-# on the main study's recalls and on the original's (the scorer choice). The
-# quotes each answer came with are participant text, so they're left out
+# each scorer's present/absent answer per proposition per run, on this
+# study's recalls and the original's (used to choose the scorer). The quotes
+# each answer came with are participant text, so they're left out
 for (recalls_scored in c("study", "mesoudi")) {
   for (scorer in c("claude", "gemma")) {
     runs_file <- file.path(private, paste0("llm_runs_", recalls_scored, "_",
@@ -63,9 +64,9 @@ for (recalls_scored in c("study", "mesoudi")) {
     if (file.exists(runs_file)) {
       log_lines <- read_lines(runs_file) |>
         map(\(line) jsonlite::fromJSON(line, simplifyVector = FALSE))
-      # only the frozen prompt's runs. The original's recalls were also
-      # scored while the prompt was being written, and the frozen prompt's
-      # runs are the last in the log
+      # keeps only runs with the final prompt. The original's recalls were
+      # also scored while the prompt was still being written, and the final
+      # prompt's runs are last in the log
       frozen <- log_lines[[length(log_lines)]]$version
       log_lines |>
         keep(\(log_line) log_line$version == frozen) |>

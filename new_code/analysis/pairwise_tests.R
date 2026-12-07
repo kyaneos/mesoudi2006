@@ -13,17 +13,16 @@ mesoudi_pairs <- chain_differences(mesoudi) |>
 replication_pairs <- differences_by_model$Claude |>
   mutate(gossip_vs_social = gossip - social)
 
-# each pair is the same sign-flip test as H1, at the original's
-# Bonferroni-corrected 0.01. The names are the table's, the values the
-# columns they come from
+# each pair is the same sign-flip test as H1, at Bonferroni-corrected
+# 0.01. Names are the table's labels, values are the column names
 pair_columns <- c(`Gossip vs individual` = "gossip_vs_individual",
                   `Gossip vs physical` = "gossip_vs_physical",
                   `Everyday social vs individual` = "social_vs_individual",
                   `Everyday social vs physical` = "social_vs_physical",
                   `Gossip vs everyday social` = "gossip_vs_social")
 
-# every p first, so the intervals don't change which random flips each
-# p gets
+# all p-values before the intervals, so the intervals don't change the
+# p-values
 mesoudi_p <- map_dbl(mesoudi_pairs[pair_columns], sign_flip_p)
 replication_p <- map_dbl(replication_pairs[pair_columns], sign_flip_p)
 # 99% intervals, to match the pairs' alpha of 0.01

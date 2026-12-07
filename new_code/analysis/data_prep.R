@@ -3,10 +3,10 @@
 # piece, using the "## ---- label ----" markers.
 
 ## ---- import-data ----
-# The raw data are in the whispers PocketBase on sciminds.cloud (lab
-# login needed). new_code/analysis/make_anon_data.R writes the anonymized
-# copies in data/ that everything below reads. here() builds each path
-# from the repo's top folder, so it works wherever the code is run from
+# raw data are in the whispers PocketBase (lab login needed).
+# make_anon_data.R writes the anonymized copies in data/ that this reads.
+# here() builds each path from the repo's top folder so it works from
+# anywhere
 responses_path <- here::here("data", "responses-anon.csv")
 responses <- if (file.exists(responses_path)) {
   read_csv(responses_path, show_col_types = FALSE)
@@ -20,18 +20,17 @@ has_data <- nrow(responses) > 0
 # at the top of the report
 if (has_data) responses <- filter(responses, test == pilot)
 
-# the hand codes (the coding Google Sheet, downloaded as an .xlsx) and the
-# key from coding_sheet.R that links each recall code to its chain. Until
-# the coded sheet is there, the hand-codes chunk below is skipped
+# hand codes (the coding Google Sheet as an .xlsx) and the key linking each
+# recall code to its chain. If the sheet isn't there yet the hand-codes
+# chunk is skipped
 which_data <- if (pilot) "pilot" else "study"
 coded_path <- here::here("data", paste0("coded_", which_data, "-anon.xlsx"))
 key_path <- here::here("data",
                        paste0("coding_key_", which_data, "-anon.csv"))
 has_codes <- file.exists(coded_path)
 
-# the frozen scorers' scores, one row per recall and paragraph, from
-# new_code/scoring/score.py: Claude, the primary, and Gemma, the sensitivity
-# check
+# scores from score.py, one row per recall and paragraph. Claude is the
+# primary scorer, Gemma the sensitivity check
 claude_scores_path <- here::here(
   "data", paste0("llm_scores_", which_data, "_claude-anon.csv"))
 gemma_scores_path <- here::here(
@@ -39,9 +38,8 @@ gemma_scores_path <- here::here(
 has_scores <- has_data && file.exists(claude_scores_path)
 
 ## ---- exclusion-rules ----
-# The preregistered exclusion rules. The app applied them as each recall
-# came in (src/lib/server/gate.js in whispers). This runs them again on the
-# saved data, to check every decision the app made
+# exclusion rules to check the app met exclusion criteria (whispers
+# src/lib/server/gate.js)
 canary_word <- "erstwhile"  # the word the hidden note asks an AI to use
 min_typed_share <- 0.5      # at least half as many keystrokes as characters
 min_words <- 10             # nearly empty: under 10 words,
@@ -90,7 +88,7 @@ rule_results |>
       "outside help excluded a recall; near empty, off topic and",
       "instructed response held it for review."))
 
-# every recall a rule caught, with what the app decided, only if any were
+# recalls caught breaking rules + app decisions
 caught <- rule_results |>
   pivot_longer(all_of(rule_names),
                names_to = "rule", values_to = "caught") |>
@@ -106,11 +104,7 @@ if (nrow(caught) > 0) {
 }
 
 ## ---- exclusions ----
-# what happened to each recall, in one table. Every exclusion was decided
-# before the next generation read the recall: canary and not_typed at
-# submit, outside_help after the final questions, and review for a held
-# recall (near_empty, off_topic, instructed_response) excluded after
-# reading it
+# fate of each recall
 recall_outcomes <- responses |>
   # someone who arrived with no open slot never saw the task, so they aren't
   # counted as a participant
@@ -136,9 +130,7 @@ recall_outcomes |>
 recalls <- filter(responses, status == "passed")
 
 ## ---- complete-chains ----
-# only chains with all four generations accepted are analyzed. The app
-# allows one accepted recall per chain and generation, so four rows
-# means all four
+# restricts analysis to complete chains (four generations)
 complete_chains <- count(recalls, chain) |> filter(n == 4)
 recalls <- filter(recalls, chain %in% complete_chains$chain)
 
@@ -170,8 +162,8 @@ assertthat::assert_that(all(handoffs$input_text == handoffs$passed_on),
   msg = "a generation didn't read what the one before it passed on")
 
 ## ---- hand-codes ----
-# the rubric tab turns each column header back into its material. The
-# material is only written on each block's first row, so it's filled down
+# rubric tab: each proposition column and its material. The material is
+# only on the first row of each block of 14, so fill() copies it down
 rubric <- readxl::read_excel(coded_path, "rubric") |> fill(material)
 key <- read_csv(key_path, show_col_types = FALSE)
 

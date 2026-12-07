@@ -5,8 +5,8 @@
 
 ## ---- scorer-choice ----
 # one model's runs on the original's recalls ("mesoudi") or this study's
-# ("study"), one row per recall, run and proposition. As in the frozen
-# scorer, a run that skipped a proposition counts as not present for it
+# ("study"). Skipped propositions are counted as not present, same as
+# score.py
 read_runs <- function(recalls_scored, model) {
   runs_path <- here::here("data", paste0("llm_runs_", recalls_scored, "_",
                                          model, "-anon.csv"))
@@ -14,23 +14,23 @@ read_runs <- function(recalls_scored, model) {
     complete(recall, run, proposition, fill = list(present = FALSE))
 }
 
-# each model's answer for each proposition: the majority of its runs, as in
-# the frozen scorer
+# each model's answer per proposition: majority vote across its runs, same
+# as score.py
 majority_answers <- function(runs) {
   runs |>
     group_by(recall, proposition) |>
     summarize(model_present = mean(present) > 0.5, .groups = "drop")
 }
 
-# Mesoudi's own scores for his recalls, named the way the models name them
+# Mesoudi's scores for his recalls, with recall codes matching the models'
 # (C03G2)
 mesoudi_scores <- mesoudi |>
   mutate(recall = sprintf("C%02dG%d", chain, generation)) |>
   select(recall, material, score_hand = score)
 
-# each model's paragraph scores on the original's recalls against
-# Mesoudi's. Whichever agreed better became the primary scorer, before any
-# main data were scored
+# each model's paragraph scores on the original's recalls vs Mesoudi's. The
+# scorer that agreed better became the primary scorer, chosen before scoring
+# this study's data
 scorer_choice <- map(c(Claude = "claude", Gemma = "gemma"), \(model) {
   read_runs("mesoudi", model) |>
     majority_answers() |>
@@ -70,14 +70,15 @@ min_icc_lower <- 0.75
 # a hand coded chain's difference can be off by this much
 max_chain_gap <- 0.5
 
-# how far each hand coded chain's social minus nonsocial difference moves
-# when the model scores it instead of the hand codes
+# how much each hand coded chain's social minus nonsocial difference changes
+# when the model scores it instead, averaged across chains
 mean_chain_gap <- function(scores) {
   by_hand <- chain_differences(
     select(scores, chain, material, score = score_hand))
   by_model <- chain_differences(
     select(scores, chain, material, score = score_model))
-  # the hand coded difference for each of the model's chains, in its order
+  # puts the hand coded differences in the same chain order as the model's,
+  # so each chain is compared with itself
   hand_matched <- by_hand$difference[match(by_model$chain, by_hand$chain)]
   mean(abs(by_model$difference - hand_matched))
 }
@@ -169,8 +170,8 @@ model_answers <- runs_by_model |>
   map(majority_answers) |>
   list_rbind(names_to = "model")
 
-# the hand codes one proposition at a time, with each recall named the way
-# the models name it (C03G2), from the coders who coded anything
+# hand codes per proposition, with recall codes matching the models' (C03G2).
+# Drops coders who left their columns empty
 hand_answers <- hand_codes |>
   pivot_longer(any_of(rubric$point),
                names_to = "point", values_to = "present") |>

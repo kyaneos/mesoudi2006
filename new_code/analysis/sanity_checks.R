@@ -3,9 +3,7 @@
 # piece, using the "## ---- label ----" markers.
 
 ## ---- writing-times ----
-# seconds each accepted participant spent writing their recall: the
-# median, the fastest and the slowest. Reading time is in the reading speed
-# plot below
+# writing time per participant: median, min, max
 writing_times <- recalls |>
   summarize(median = median(recall_ms) / 1000,
             min = min(recall_ms) / 1000,
@@ -18,8 +16,8 @@ writing_times |>
     caption = "Seconds each participant spent writing their recall.")
 
 ## ---- words-per-generation ----
-# recall length in words at each generation, to check that the chains shrink
-# the story. Generation 0 is the originals
+# recall length in words at each generation, checks that recalls shrink.
+# Generation 0 is the original paragraphs
 recall_lengths <- recalls |>
   mutate(words = count_words(recall_raw)) |>
   select(chain, generation, words)
@@ -45,8 +43,8 @@ ggplot(chain_lengths, aes(x = generation, y = words)) +
   # one standard error of the mean, across recalls
   stat_summary(fun.data = mean_se, geom = "linerange",
                linewidth = 1, color = "grey25") +
-  # see-through points so the error bars show behind them, and a fixed seed
-  # so the points land in the same place every render
+  # see-through points so error bars show, fixed seed so points don't change
+  # when rerendered
   geom_point(aes(color = factor(chain)), alpha = 0.6,
              position = position_jitter(width = 0.15, height = 0,
                                         seed = 1)) +
@@ -54,16 +52,13 @@ ggplot(chain_lengths, aes(x = generation, y = words)) +
   labs(x = "Generation (0 = original)", y = "Recall length (words)")
 
 ## ---- reading-pace ----
-# each person's reading speed, to check that people actually read. The
-# dashed line is the read screen limit, and the band and solid line are
-# where most adults and the average adult read (Brysbaert, 2019)
+# reading speed per participant
 read_screen_limit <- 400       # the fastest the read screen allows
 typical_rate <- 238            # average adult silent reading
 typical_range <- c(175, 300)   # where most adults fall
 
 reading_speeds <- recalls |>
-  # a read_ms of 0 means the read screen's data never got saved (one
-  # participant), not that they read instantly, so their speed is unknown
+  # drops read_ms of 0 if reading time is not saved
   filter(read_ms > 0) |>
   mutate(words_read = count_words(input_text),
          wpm = words_read / (read_ms / 60000)) |>
@@ -89,7 +84,7 @@ ggplot(reading_speeds, aes(x = generation, y = wpm)) +
   scale_fill_manual(values = "#E1EFF8", name = NULL) +
   scale_linetype_manual(values = c("dashed", "solid"), name = NULL) +
   labs(x = "Generation", y = "Reading speed (wpm)") +
-  # the line legend and the band legend stacked with no gap, as one legend
+  # line and band legends combined into one
   guides(linetype = guide_legend(order = 1),
          fill = guide_legend(order = 2)) +
   theme(legend.spacing.y = unit(0, "pt"),

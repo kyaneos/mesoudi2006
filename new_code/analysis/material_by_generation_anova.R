@@ -6,9 +6,9 @@
 # load_scores.R.
 
 ## ---- material-by-generation-anova ----
-# one study's ANOVA as table rows. afex applies the Greenhouse-Geisser
-# correction by default, which is why the df aren't whole numbers. Each
-# effect's size is its partial eta squared, with a two-sided 95% interval
+# one study's ANOVA as table rows. Greenhouse-Geisser corrected by default,
+# so df aren't whole numbers. Effect size is partial eta squared with a
+# two-sided 95% CI
 anova_rows <- function(scores, study) {
   anova_model <- scores |>
     mutate(generation = factor(generation)) |>
@@ -41,15 +41,13 @@ anova_table |>
       "(Mesoudi et al., 2006) and on this study's."))
 
 ## ---- recall-by-gn ----
-# propositions recalled from each material at each generation, in the
-# original (Mesoudi's Figure 4, redrawn) next to this study with the primary
-# scorer. Each material gets its own color and shape, so they stay apart
-# without color too. Social materials are in color (blue, red), nonsocial
-# in black and grey
+# propositions recalled per material at each generation, original
+# (Mesoudi's Figure 4, redrawn) vs this study. Material is differentiated by
+# color and shape, as noted in the legend. Social in color, nonsocial in
+# black and grey
 material_colors <- c(Gossip = "#1565C0", `Everyday social` = "#C62828",
                      Individual = "black", Physical = "#9E9E9E")
-# nudges the four materials apart at each generation so the error bars don't
-# overlap
+# slightly moves materials apart so error bars don't obstruct each other
 dodge <- position_dodge(width = 0.15)
 
 material_means <- bind_rows(
@@ -72,12 +70,11 @@ ggplot(material_means, aes(x = generation, y = mean,
   labs(x = "Generation", y = "Propositions recalled")
 
 ## ---- multilevel-model ----
-# Mesoudi's own reanalysis (mesoudi2006_reanalysis.R in his repository),
-# without gender, on his data and on this study's: recall predicted by
-# material and generation, with a random intercept for each chain and for
-# each participant within a chain, since recalls in the same chain aren't
-# independent. Material's effect is the comparison of the model with and
-# without it
+# Mesoudi's reanalysis (mesoudi2006_reanalysis.R in his repo) without
+# gender: recall predicted by material and generation, with random
+# intercepts for chain and for participant within chain, since recalls in
+# the same chain aren't independent. Material's effect is a likelihood-ratio
+# test of the model with vs without it
 multilevel_row <- function(scores, study) {
   scores <- scores |>
     mutate(material = factor(material,
@@ -86,6 +83,10 @@ multilevel_row <- function(scores, study) {
            generation = factor(generation),
            # one participant per chain and generation
            participant = paste(chain, generation))
+  # Maximum Likelihood, as in Mesoudi's reanalysis, so the models with and
+  # without material are scored on the same data. The default, Restricted
+  # Maximum Likelihood, removes the fixed effects first, so models with
+  # different fixed effects can't be compared
   with_material <- nlme::lme(score ~ material + generation, data = scores,
                              random = ~ 1 | chain / participant,
                              method = "ML")

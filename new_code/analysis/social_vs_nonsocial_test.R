@@ -12,8 +12,8 @@ h1_differences <- list(
   Replication = differences_by_model$Claude$difference,
   `Replication (Gemma)` = differences_by_model$Gemma$difference)
 
-# every p first, so the intervals don't change which random flips each
-# p gets
+# all p-values before the intervals, so the intervals don't change the
+# p-values
 p_values <- map_dbl(h1_differences, sign_flip_p)
 intervals <- map(h1_differences, bootstrap_ci)
 
@@ -34,10 +34,8 @@ tibble(Data = names(h1_differences),
       "al. (2006), and the Gemma row is the sensitivity check."))
 
 ## ---- social-vs-nonsocial ----
-# propositions recalled per social paragraph (gossip and everyday social)
-# and per nonsocial paragraph (individual and physical) at each generation,
-# in the original and in this study with the primary scorer. The gap between
-# the two lines is what the planned test measures
+# propositions recalled per social and per nonsocial paragraph at each
+# generation, original vs this study
 
 social_vs_nonsocial <- bind_rows(
   mutate(mesoudi, study = "Original (10 chains)"),

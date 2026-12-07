@@ -1,11 +1,11 @@
 # Power simulation for the Mesoudi, Whiten, and Dunbar (2006) Experiment 2
 # replication. The report runs this code each time it renders, piece by
 # piece, using the "## ---- label ----" markers. This file can also run on
-# its own with Rscript power_sim.R (about a minute).
+# its own with Rscript power_sim.R
 
 ## ---- setup ----
 library(tidyverse)
-set.seed(240) # the same random numbers on every render
+set.seed(240)
 
 # blue gradient, darker for a bigger effect
 sciminds_blue_gradient <- c("0.5" = "#A6D0EA", "0.75" = "#58A6D6",
@@ -14,7 +14,7 @@ sciminds_blue_gradient <- c("0.5" = "#A6D0EA", "0.75" = "#58A6D6",
 theme_set(theme_gray(base_family = "mono") +
             theme(panel.background = element_rect(fill = "grey97")))
 
-# Mesoudi's Experiment 2 data, pinned to one version
+# Mesoudi's pinned Experiment 2 data
 mesoudi_url <- paste0(
   "https://raw.githubusercontent.com/",
   "amesoudi/mesoudi_whiten_dunbar_2006/",
@@ -49,25 +49,22 @@ sign_flip_p <- function(differences, n_flips = 5000) {
   # each row is one round of random signs, a + or - for every chain
   signs <- matrix(sample(c(-1, 1), n_flips * n, replace = TRUE),
                   nrow = n_flips)
-  # multiplying gives every round's mean difference at once, which is much
-  # faster than a loop that flips one round at a time
+  # the mean of each round's flipped differences
   flipped_means <- (signs %*% differences) / n
-  # how many flipped means are as far from zero as the real one; the tiny
-  # 1e-9 allowance keeps rounding error from missing exact ties
+  # counts flipped means at least as far from 0 as the real mean, in either
+  # direction. 1e-9 ensures that a flipped mean exactly equal to the real
+  # mean still counts
   n_as_extreme <- sum(abs(flipped_means) >= abs(mean(differences)) - 1e-9)
-  # the real data is one more possible set of signs (none flipped), so it's
-  # added to both counts: the flips (n_flips + 1) and the extreme ones,
-  # since it is always as extreme as itself. This keeps p from ever being
-  # exactly 0 (Phipson & Smyth, 2010)
+  # prevents p from being 0 (Phipson & Smyth, 2010) by adding 1 to both
+  # counts, since the real data is one more possible flip
   (n_as_extreme + 1) / (n_flips + 1)
 }
 
 mesoudi_planned_p <- sign_flip_p(mesoudi_differences)
 
 ## ---- bootstrap-effect ----
-# the interval of a mean difference: resample the chains with replacement
-# 10,000 times, and take the middle 95% (or another level) of the
-# resampled means
+# bootstrap CI: resample the chains with replacement 10,000 times, take the
+# middle 95% of the means
 bootstrap_ci <- function(differences, level = 0.95, n_boot = 10000) {
   boot_means <- map_dbl(1:n_boot,
                         \(i) mean(sample(differences, replace = TRUE)))
@@ -87,9 +84,8 @@ test_labels <- c(difference = "Social vs nonsocial",
                  social_vs_individual = "Everyday social vs individual",
                  social_vs_physical = "Everyday social vs physical")
 
-# the original's effect for each test: the mean and SD of its 10 chain
-# differences, and the alpha it is tested at (0.01 for the pairs, the
-# original's Bonferroni level)
+# the original's effect for each test: mean and SD of its 10 chain
+# differences, and its alpha (0.01 for the pairs, Bonferroni corrected)
 mesoudi_effects <- chain_differences(mesoudi) |>
   # reshape table from wide to long, so one row per chain per test
   pivot_longer(difference:social_vs_physical,
@@ -111,14 +107,11 @@ knitr::kable(
     "propositions, and the alpha each test is held to."))
 
 ## ---- one-experiment ----
-# scorer noise, as a share of the true SD, assuming the scorer agrees with
-# hand coding at r = 0.90, so measured and true differences correlate at
-# r = 0.90
+# scorer noise as a share of the true SD, so measured and true differences
+# correlate at r = 0.90
 scorer_noise <- sqrt(1 / 0.90^2 - 1)
 
-# one simulated study with n_chains chains: a p-value for each test. Each
-# test gets its own simulated chains, which doesn't change any one test's
-# power
+# one simulated study: a p-value for each test
 one_experiment <- function(n_chains, effect_share) {
   map_dbl(1:nrow(mesoudi_effects), \(i) {
     this_mean <- effect_share * mesoudi_effects$mean[i]

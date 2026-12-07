@@ -4,8 +4,7 @@
 # power_sim.R
 
 ## ---- load-scores ----
-# each material's mean score, with standard errors across chains, within
-# whatever groups the scores already have
+# mean and SE of each material across chains, within any existing groups
 summarize_materials <- function(scores) {
   scores |>
     mutate(material = factor(
@@ -17,8 +16,7 @@ summarize_materials <- function(scores) {
               .groups = "drop")
 }
 
-# p-values for the tables. 5,000 flips can't show a p much below 1 in 5,000,
-# so small ones print as < 0.001
+# p-values for tables, small ones as < 0.001
 format_p <- function(p) if_else(p < 0.001, "< 0.001", sprintf("%.3f", p))
 
 # CI interval for the tables, e.g. [1.30, 2.88]
@@ -27,8 +25,8 @@ format_ci <- function(low, high) sprintf("[%.2f, %.2f]", low, high)
 # the same, from an interval saved as c(low, high)
 format_interval <- function(ci) format_ci(ci[1], ci[2])
 
-# numbers in the text, with a fixed number of decimals, since round() drops
-# a final 0 (2.10 would print as 2.1)
+# numbers in the text with fixed decimals (e.g. round() would print 2.10 as
+# 2.1)
 format_number <- function(x, digits = 2) {
   sprintf(paste0("%.", digits, "f"), x)
 }
@@ -39,8 +37,7 @@ format_p_text <- function(p) {
 }
 
 # one scorer's scores with each recall's chain and generation, complete
-# chains only. The pilot's recall codes (R01, R02, ...) are matched through
-# the coding key, and the main study's codes (C03G2) say both
+# chains only
 read_scores <- function(path) {
   scores <- read_csv(path, show_col_types = FALSE)
   scores <- if (pilot) {
@@ -61,8 +58,7 @@ scores_by_model <- map(scorer_paths[file.exists(scorer_paths)], read_scores)
 # each chain's social minus nonsocial difference, plus the four pairs
 differences_by_model <- map(scores_by_model, chain_differences)
 
-# the figures' panel title, counted so a pilot render shows its own number
-# of chains
+# figure panel title with the number of chains
 n_replication_chains <- n_distinct(scores_by_model$Claude$chain)
 replication_label <- paste0("Replication (", n_replication_chains,
                             " chains)")
