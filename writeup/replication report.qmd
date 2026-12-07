@@ -61,12 +61,13 @@ Original paper: [2006_mesoudi_social_information_bias.pdf](https://github.com/ky
 Because the chain is the unit of analysis, the simulation does not model individual recalls. Instead, it simulates one number per chain: the chain's average score on the social materials (gossip and everyday social) minus its average on the nonsocial materials (individual and physical), across all four generations. A positive difference means more of the original social material survived the chain. Each simulated difference is drawn from a normal distribution with the SD of Mesoudi's 10 real differences, from his published data ([github.com/amesoudi/mesoudi_whiten_dunbar_2006](https://github.com/amesoudi/mesoudi_whiten_dunbar_2006)), and a mean set to a share of his mean difference, plus noise for an automated scorer that agrees with human coding at r = 0.90. The four pairwise differences are simulated the same way. A scorer biased toward one material is not modeled, because scorer validation tests for this separately (see **Analysis Plan**). All of the code in this section is in `new_code/power/power_sim.R`.
 
 ```{r read-script}
-#| include: false
+#| output: false
 # TRUE: render the pilot (test chains). FALSE: the main study
 pilot <- FALSE
 
-# each captioned figure is saved as figures/<set>/fig<number>-<set>-<chunk name>.png,
-# numbered in the order the report numbers them
+# each captioned figure is saved as
+# figures/<set>/fig<number>-<set>-<chunk name>.png, numbered in the order
+# the report numbers them
 
 # pilot/main
 figure_set <- if (pilot) "pilot" else "main"
@@ -75,10 +76,12 @@ knitr::opts_hooks$set(fig.cap = function(options) {
   # a chunk that doesn't run makes no figure, so it takes no number
   if (isFALSE(options$eval)) return(options)
   figure_number <<- figure_number + 1
-  options$fig.path <- paste0("figures/", figure_set, "/fig", figure_number, "-", figure_set, "-")
+  options$fig.path <- paste0("figures/", figure_set, "/fig", figure_number,
+                             "-", figure_set, "-")
   options
 })
-# knitr ends every file name in "-1", the figure's number within its chunk, which is always 1 here
+# knitr ends every file name in "-1", the figure's number within its chunk,
+# which is always 1 here
 knitr::opts_chunk$set(fig.process = function(path) {
   new_path <- sub("-1\\.png$", ".png", path)
   file.rename(path, new_path)
@@ -89,9 +92,11 @@ knitr::read_chunk(here::here("new_code", "power", "power_sim.R"))
 knitr::read_chunk(here::here("new_code", "analysis", "data_prep.R"))
 knitr::read_chunk(here::here("new_code", "analysis", "sanity_checks.R"))
 knitr::read_chunk(here::here("new_code", "analysis", "load_scores.R"))
-knitr::read_chunk(here::here("new_code", "analysis", "social_vs_nonsocial_test.R"))
+knitr::read_chunk(here::here("new_code", "analysis",
+                             "social_vs_nonsocial_test.R"))
 knitr::read_chunk(here::here("new_code", "analysis", "pairwise_tests.R"))
-knitr::read_chunk(here::here("new_code", "analysis", "material_by_generation_anova.R"))
+knitr::read_chunk(here::here("new_code", "analysis",
+                             "material_by_generation_anova.R"))
 knitr::read_chunk(here::here("new_code", "analysis", "scorer_validation.R"))
 knitr::read_chunk(here::here("new_code", "analysis", "reading_position.R"))
 knitr::read_chunk(here::here("new_code", "analysis", "g1_recall.R"))
